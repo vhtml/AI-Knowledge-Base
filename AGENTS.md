@@ -30,6 +30,14 @@
 示例是**包**，依赖装在 `Demos/` 这层，在 `Demos/examples` 下跑：
 `uv run --project .. python -m <包>`。
 
+**笔记 vs Skill 包**：`AI/` 里讲「怎么写 skill」的笔记（`AI/Skill/`）
+是**原理**，真正可加载的 skill 包放 `Demos/examples/<包名>/`——
+它是被 Agent 加载执行的产物，跟示例一样是"给读者用的"，不是给人读的笔记。
+判据：**这个目录里的 SKILL.md 会被 Agent 加载吗？会 → 放 `Demos/examples/`。**
+包内必须有 README（写清怎么装、怎么用）、frontmatter 的 `name` 与目录名一致、
+细节用 `references/` 分流（正文控制在 400 行内）。
+安装方式是软链到 `~/.agents/skills/<包名>`，仓库里不存运行时状态。
+
 ### 其它约定
 
 - `Demos/examples/` 下每个示例一个目录，自带 README 写清"怎么跑"；带前端的服务按 `backend/` 与 `frontend/` 分离
@@ -61,6 +69,7 @@
 - 可测逻辑放同目录 `selftest.py` 或 `test_*.py`，保证能 `python -m` 直接运行，不依赖 pytest
 - 改了哪个模块就跑对应自检；提交前至少跑一遍相关自检，改动前端再加一次 `npm run build`
 - 改了 `AI/AI-Product/` 下的笔记，额外跑一次 `python3 scripts/check_ai_product_notes.py`——它查的是结构（链接失效、表格错位、围栏未闭合），肉眼看一遍很容易漏
+- 改了 `Demos/examples/ai-product-manager/` 下的 skill 包，跑一次 `python3 Demos/examples/ai-product-manager/selftest.py`——它查 frontmatter、正文行数、references 齐全、相对链接、围栏闭合、**口径与教程是否分叉**
 - 有确定答案的逻辑（检索质量、参数校验这类）配黄金集评估，结果写进日志文件，方便对比改动前后
 
 ## 提交规范
