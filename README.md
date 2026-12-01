@@ -15,7 +15,7 @@
 | 目录 | 放什么 | 现状 |
 | --- | --- | --- |
 | `AI/` | AI 领域笔记：Agent / LLM / MCP / Prompt / RAG / Skill / 产品经理 / Infra / 知识动画 等 | `Agent/` `LLM/` `Skill/` `LangGraph/` `AI-Product/` `AI-Infra/` `Knowledge-Film/` 各有一套完整教程，其余待填 |
-| `Business/` | 商业知识：Growth / Marketing / Pricing / SaaS / Sales | 骨架 |
+| `Business/` | 商业知识：Growth / Marketing / Pricing / SaaS / Sales / Self-Media | 骨架，Self-Media/ 一套完整教程 |
 | `Finance/` | 金融知识：Macro / Equity / Portfolio / Valuation | 骨架 |
 | `Projects/` | 独立项目工作区，一个项目一个子目录 | 骨架 |
 | `Demos/` | **学习实验区**：Python 依赖、`.env`、`.venv` 都在这一层 | `examples/` 13 个示例 + `langgraph-demo/` |
@@ -99,10 +99,13 @@ uv run --project .. python -m skill_lab.selftest  # 自检
 ```bash
 python3 scripts/check_ai_product_notes.py            # 在仓库根目录执行
 python3 scripts/check_ai_product_notes.py --verbose  # 逐项列出检查项
+
+python3 scripts/check_self_media_notes.py            # 自媒体教程的笔记结构
+python3 scripts/check_self_media_notes.py --verbose  # 逐项列出检查项
 ```
 
 纯离线检查：链接是否失效、表格列数是否错位、代码围栏是否闭合、索引是否覆盖全部章节。
-改了 `AI/AI-Product/` 下的笔记后跑一遍，比通读一遍快。只用标准库，不依赖 `Demos/` 的环境。
+改了 `AI/AI-Product/` 或 `Business/Self-Media/` 下的笔记后跑一遍，比通读一遍快。只用标准库，不依赖 `Demos/` 的环境。
 
 ### 跑 AI Infra 推理服务教程实验
 
@@ -187,6 +190,7 @@ cd Demos/examples/rag-demo && uv run --project ../.. python -m backend.rag eval
 - 想补 **模型 API 地基** → [`AI/LLM/`](AI/LLM/README.md)，配 `Demos/examples/llm_lab/`
 - 想学 **AI Infra 推理服务**（显存账、KV cache、连续批处理、量化、调度、容量规划）→ [`AI/AI-Infra/`](AI/AI-Infra/README.md)，配 `Demos/examples/infra_lab/`
 - 想学 **AI 产品经理** → [`AI/AI-Product/`](AI/AI-Product/README.md)（纯笔记教程，每章带一个纸上练习）
+- 想学**新手怎么做自媒体**（知乎 / 公众号 / 小红书 / 抖音 / 视频号 / B站 / YouTube / X）→ [`Business/Self-Media/`](Business/Self-Media/README.md)（18 章 + 4 份附录，每章留一个产出物，含七天起步行动安排）
 - 想学 **Skill 怎么写** → [`AI/Skill/`](AI/Skill/README.md)，配 `Demos/examples/skill_lab/`
 - 想学 **LangGraph 及其生态** → [`AI/LangGraph/`](AI/LangGraph/README.md)，配 `Demos/examples/langgraph_lab/`
 - 想学**知识动画（Vibe 知识）怎么从稿子做到成片** → [`AI/Knowledge-Film/`](AI/Knowledge-Film/README.md)，配 `Demos/examples/vibe_film_lab/`
