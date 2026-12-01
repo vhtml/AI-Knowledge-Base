@@ -5,7 +5,7 @@
 最容易坏在五处——链接指向了不存在的文件、表格列数错位、代码围栏没闭合、
 占位符忘了删、**渠道章漏了九个维度中的某一个**。
 
-最后一项是这套教程独有的：八个渠道章必须用同样的结构回答同样的九个问题
+最后一项是这套教程独有的：九个渠道章必须用同样的结构回答同样的九个问题
 （适合人群 / 内容定位 / 选题方法 / 账号搭建 / 内容制作 / 发布节奏 /
 冷启动运营 / 数据复盘 / 变现路径）。少一个，读者就会以为这个渠道
 "没有这一面"，而实际上只是写漏了。肉眼看一遍很难发现，所以值得单独查一道。
@@ -26,12 +26,12 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from urllib.parse import unquote
 
-# 被校验的教程：十八章 + 四份附录 + 索引。
+# 被校验的教程：十九章 + 四份附录 + 索引。
 # 新增章节时同步改这里——这是校验器与文档之间的唯一契约。
 NOTES_DIR = Path("Business") / "Self-Media"
 
 CHAPTER_FILES = (
-    "01-全景：八个平台一张图.md",
+    "01-全景：九个平台一张图.md",
     "02-定位：你是谁、给谁看、说什么.md",
     "03-平台选择：打分表决定先做哪一个.md",
     "04-选题：找到一百个能写的题.md",
@@ -48,7 +48,8 @@ CHAPTER_FILES = (
     "15-B站.md",
     "16-YouTube.md",
     "17-X（Twitter）.md",
-    "18-七天起步行动安排.md",
+    "18-Substack.md",
+    "19-七天起步行动安排.md",
 )
 
 APPENDIX_FILES = (
@@ -68,6 +69,7 @@ CHANNEL_FILES = (
     "15-B站.md",
     "16-YouTube.md",
     "17-X（Twitter）.md",
+    "18-Substack.md",
 )
 
 # 渠道章里必须出现的九个小节名，顺序与章节正文一致。
@@ -130,7 +132,7 @@ def notes_dir() -> Path:
 
 
 def check_files_exist() -> Report:
-    """十八章 + 四附录 + 索引都在。"""
+    """十九章 + 四附录 + 索引都在。"""
     report = Report("文件齐全")
     base = notes_dir()
     for name in (*CHAPTER_FILES, *APPENDIX_FILES, INDEX_FILE):
@@ -212,7 +214,7 @@ def check_relative_links() -> Report:
 
 
 def check_index_covers_all() -> Report:
-    """索引把十八章和四份附录都列进去了。"""
+    """索引把十九章和四份附录都列进去了。"""
     report = Report("索引覆盖")
     index = notes_dir() / INDEX_FILE
     if not index.is_file():
