@@ -141,6 +141,6 @@
 | 位置 | 作用 |
 | --- | --- |
 | `Business/Self-Media/` | 本教程，八个渠道的完整打法 |
-| [`AI/AI-Product/`](../AI-Product/) | 如果你想做的是 AI 产品而不是内容账号，看这套 |
-| [`AI/Knowledge-Film/`](../Knowledge-Film/) | 如果你要做的是知识动画这种**有固定片型**的视频，这里讲怎么把它做成产线 |
+| [`AI/AI-Product/`](../../AI/AI-Product/) | 如果你想做的是 AI 产品而不是内容账号，看这套 |
+| [`AI/Knowledge-Film/`](../../AI/Knowledge-Film/) | 如果你要做的是知识动画这种**有固定片型**的视频，这里讲怎么把它做成产线 |
 | [`scripts/check_self_media_notes.py`](../../scripts/check_self_media_notes.py) | 本教程的笔记结构校验器：查链接失效、表格错位、围栏未闭合 |
