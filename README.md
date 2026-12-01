@@ -42,6 +42,7 @@
 | `Demos/examples/study_planner/` | 学习规划师（SSE 流式 + 记忆系统） | 对话流、目标与待办、**记忆分层与检索** | `python -m study_planner.backend.selftest` |
 | `Demos/examples/life_assistant/` | 三工具 Agent | **工具选择**与**参数校验** | `python -m life_assistant.selftest` |
 | `Demos/examples/skill_lab/` | Skill 制作七天教程 | 7 个可运行实验 + 校验脚本 + 毕业作品 | `python -m skill_lab.selftest` |
+| `Demos/examples/ai-product-manager/` | **AI 产品经理判断技能包** | 六步流水线：三层筛选 → 判据打分 → 单位经济 → 范围形态 → 红线核查 → 给结论 | `python3 Demos/examples/ai-product-manager/selftest.py` |
 | `Demos/examples/vibe_film_lab/` | **Vibe 知识动画教程实验（6 章实验 / 12 篇笔记）** | 分镜表当唯一真相 + 纯函数渲染管线 + 毕业成片 | `python -m vibe_film_lab.selftest` |
 | `Demos/examples/skills/` | 最小 skill 样例 | 一个 SKILL.md 长什么样 | — |
 | `Demos/examples/retry-demo/` | 重试与熔断 | 指数退避、熔断器 | — |
