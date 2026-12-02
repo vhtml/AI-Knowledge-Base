@@ -146,32 +146,36 @@ function parseSegments(text) {
 
 ---
 
-## B7 · 渲染命令速查
+## B7 · 渲染器接口速查
+
+本教程不附带渲染代码（第 12 章说过：工具和代码会变，判据不会）。
+但**你自己写的渲染器至少要支持下面这些子命令**——
+它们对应第 10、11 章要过的门槛：
 
 ```bash
 # 联络表：几个时刻各截一帧拼一张
-python -m vibe_film_lab.engine.render <工程> --sheet 3 8 15 22
+python -m <你的渲染器> <工程> --sheet 3 8 15 22
 
 # 均匀 16 帧的联络表
-python -m vibe_film_lab.engine.render <工程> --sheet 16
+python -m <你的渲染器> <工程> --sheet 16
 
 # 原尺寸静帧
-python -m vibe_film_lab.engine.render <工程> --stills 5.9 18.1
+python -m <你的渲染器> <工程> --stills 5.9 18.1
 
 # 转场检查图
-python -m vibe_film_lab.engine.render <工程> --motion 8.2 10.6
+python -m <你的渲染器> <工程> --motion 8.2 10.6
 
 # 确定性检查（必须先过）
-python -m vibe_film_lab.engine.render <工程> --det
+python -m <你的渲染器> <工程> --det
 
 # 渲片段
-python -m vibe_film_lab.engine.render <工程> --clip 0 30
+python -m <你的渲染器> <工程> --clip 0 30
 
 # 渲全片
-python -m vibe_film_lab.engine.render <工程> --jobs 4
+python -m <你的渲染器> <工程> --jobs 4
 
 # 浏览器预览
-python -m vibe_film_lab.engine.render <工程> --serve
+python -m <你的渲染器> <工程> --serve
 ```
 
 ---
