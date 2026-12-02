@@ -43,7 +43,6 @@
 | `Demos/examples/life_assistant/` | 三工具 Agent | **工具选择**与**参数校验** | `python -m life_assistant.selftest` |
 | `Demos/examples/skill_lab/` | Skill 制作七天教程 | 7 个可运行实验 + 校验脚本 + 毕业作品 | `python -m skill_lab.selftest` |
 | `Demos/examples/ai-product-manager/` | **AI 产品经理判断技能包** | 六步流水线：三层筛选 → 判据打分 → 单位经济 → 范围形态 → 红线核查 → 给结论 | `python3 Demos/examples/ai-product-manager/selftest.py` |
-| `Demos/examples/vibe_film_lab/` | **Vibe 知识动画教程实验（6 章实验 / 12 篇笔记）** | 分镜表当唯一真相 + 纯函数渲染管线 + 毕业成片 | `python -m vibe_film_lab.selftest` |
 | `Demos/examples/skills/` | 最小 skill 样例 | 一个 SKILL.md 长什么样 | — |
 | `Demos/examples/retry-demo/` | 重试与熔断 | 指数退避、熔断器 | — |
 | `Demos/examples/log-demo/` | 日志分级落盘 | loguru 分级 + 轮转 | — |
@@ -120,21 +119,11 @@ uv run --project .. python -m infra_lab.selftest    # 全量自检
 
 全部离线运行：不联网、不消耗 token、不需要 GPU。跑挂了就是没学会。
 
-### 跑 Vibe 知识动画教程实验
+### Vibe 知识动画教程
 
-```bash
-cd Demos/examples
-
-uv run --project .. python -m vibe_film_lab all        # 6 章实验全跑
-uv run --project .. python -m vibe_film_lab ch07       # 只跑第 7 章
-uv run --project .. python -m vibe_film_lab.selftest   # 自检
-
-# 渲毕业作品《把复杂拆成简单》（需要本机装了 ego lite 和 ffmpeg）
-uv run --project .. python -m vibe_film_lab.engine.render \
-    vibe_film_lab/capstone/fourier_C --jobs 4
-```
-
-除了渲染那几章，实验离线运行；渲染那几章缺 ego lite/ffmpeg 时会打印"跳过"并继续。
+那套教程**已改为纯笔记形态**（十二章笔记 + 四份附录），不再附带可运行实验——
+渲染代码每条片子都不一样，写死一份进仓库反而会误导。
+判据和完整施工图在 [`AI/Knowledge-Film/`](AI/Knowledge-Film/README.md)。
 
 ### 跑各示例的自检
 
@@ -150,7 +139,6 @@ uv run --project .. python -m life_assistant.selftest
 uv run --project .. python -m study_planner.backend.selftest
 uv run --project .. python -m skill_lab.selftest
 uv run --project .. python -m langgraph_lab.selftest
-uv run --project .. python -m vibe_film_lab.selftest
 
 # 毕业作品自检
 uv run --project .. python -m agent_lab.capstone.selftest
@@ -193,7 +181,7 @@ cd Demos/examples/rag-demo && uv run --project ../.. python -m backend.rag eval
 - 想学**新手怎么做自媒体**（知乎 / 公众号 / 小红书 / 抖音 / 视频号 / B站 / YouTube / X / Substack）→ [`Business/Self-Media/`](Business/Self-Media/README.md)（19 章 + 4 份附录，每章留一个产出物，含七天起步行动安排）
 - 想学 **Skill 怎么写** → [`AI/Skill/`](AI/Skill/README.md)，配 `Demos/examples/skill_lab/`
 - 想学 **LangGraph 及其生态** → [`AI/LangGraph/`](AI/LangGraph/README.md)，配 `Demos/examples/langgraph_lab/`
-- 想学**知识动画（Vibe 知识）怎么从稿子做到成片** → [`AI/Knowledge-Film/`](AI/Knowledge-Film/README.md)，配 `Demos/examples/vibe_film_lab/`
+- 想学**知识动画（Vibe 知识）怎么从稿子做到成片** → [`AI/Knowledge-Film/`](AI/Knowledge-Film/README.md)（纯笔记教程：十二章 + 四份附录）
 - 想看**上下文怎么管** → `Demos/examples/chat_cli/README.md` 的上下文管理章节
 - 想看**检索质量怎么评** → `Demos/examples/rag-demo/backend/rag.py` 的 `GOLD` 集
 - 想看**记忆怎么分层** → `Demos/examples/study_planner/backend/memory*.py`
