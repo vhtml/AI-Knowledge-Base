@@ -2,8 +2,10 @@
 """校验 AI 产品经理教程（`AI/AI-Product/`）笔记的结构完整性。
 
 这个脚本解决什么问题：`AI/AI-Product/` 这套教程是**手工维护的长文档**，
-最容易坏在四处——链接指向了不存在的文件、表格列数错位、代码围栏没闭合、占位符忘了删。
-这些错误肉眼看一遍很难发现，但会让读者在某个链接上白跑一趟。
+最容易坏在六处——链接指向了不存在的文件、表格列数错位、代码围栏没闭合、占位符忘了删、
+编码损坏、以及**同一个口径在十几章里各写一套**。
+最后一项是这套教程独有的：AI Fit 权重、档位阈值、风险分级、模板份数散落在正文、附录与 Skill 里，
+改一处漏一处，读者就会同时读到两套互相打架的规矩。
 
 它是纯只读检查：不联网、不调模型、不写任何文件，只用标准库。
 
@@ -65,6 +67,60 @@ REQUIRED_SECTIONS = (
 HEADING_PATTERN = re.compile(r"^#{2,4}\s+(.+?)\s*$", re.MULTILINE)
 LINK_PATTERN = re.compile(r"\[[^\]]*\]\(([^)\s]+)")
 PLACEHOLDER_MARKERS = ("TODO", "待补", "待填", "FIXME", "XXX")
+CHAPTER_REF_PATTERN = re.compile(r"第\s*(\d+)\s*章")
+
+# 口径守卫：同一组数字散落在正文、模板与 Skill 里，改一处漏一处，
+# 读者就会同时读到两套互相打架的规矩。这些说法必须出现 / 一次都不许出现。
+CANONICAL_PHRASES = (
+    ("30×确定性", ("03-场景筛选：什么该用 AI、什么不该.md",)),
+    ("25×容错", ("03-场景筛选：什么该用 AI、什么不该.md",)),
+    ("20×语料", ("03-场景筛选：什么该用 AI、什么不该.md",)),
+    ("25×交互杠杆", ("03-场景筛选：什么该用 AI、什么不该.md",)),
+    ("build 1.2 / pilot 1.0 / reject 0.5", ("04-用户研究：还原真实工作流与需求优先级.md",)),
+    ("build = 1.2，pilot = 1.0，reject = 0.5", ("附录-B-模板库.md",)),
+    ("R3 决策替代", ("13-安全、合规与风险治理.md",)),
+    ("八类具体失败", ("13-安全、合规与风险治理.md",)),
+    ("十一份模板", ("附录-B-模板库.md",)),
+    ("D1 场景筛选", ("15-从 0 到 1：一个 AI 产品的完整落地流程.md",)),
+)
+
+FORBIDDEN_PHRASES = (
+    ("六类具体失败", "风险地图已扩为八类"),
+    ("这八份模板", "模板库是 11 份"),
+    ("后五份", "11 份模板是前四后六"),
+    ("顺序背后的三条理由", "第 11 章列了四条理由"),
+    ("D2 场景筛选", "D1 才是场景筛选"),
+    ("定价上限 =", "成本 ÷ (1 − 毛利率) 是达标定价下限"),
+    ("PR 被打回", "应为 PRD"),
+    ("week1", "本教程没有配套实验"),
+    ("L0 内部辅助", "风险分级已改名 R0–R3"),
+    ("L1 效率工具", "风险分级已改名 R0–R3"),
+    ("L2 决策辅助", "风险分级已改名 R0–R3"),
+    ("L3 决策替代", "风险分级已改名 R0–R3"),
+)
+
+# 声明计数：正文说“几类/几份/几阶段”，表里就得有几行。
+COUNT_CLAIMS = (
+    ("附录-B-模板库.md", "十一份", "模板", re.compile(r"^## \d+\. ", re.MULTILINE), 11),
+    (
+        "13-安全、合规与风险治理.md",
+        "八类",
+        "风险类别",
+        re.compile(
+            r"^\| (?:幻觉 / 错误建议|越权访问|偏见与不当输出|隐私与数据|过度依赖|滥用|供应商依赖|合规缺位) \|",
+            re.MULTILINE,
+        ),
+        8,
+    ),
+    ("15-从 0 到 1：一个 AI 产品的完整落地流程.md", "九阶段", "阶段", re.compile(r"^\| [①-⑨] ", re.MULTILINE), 9),
+    (
+        "11-评测体系：AI 产品的质量标准.md",
+        "五个陷阱",
+        "模型评分陷阱",
+        re.compile(r"^\| \*\*(?:位置偏见|长度偏见|自我偏好|提示泄漏|打分漂移)\*\*", re.MULTILINE),
+        5,
+    ),
+)
 
 
 @dataclass
@@ -261,6 +317,83 @@ def check_table_integrity() -> Report:
     return report
 
 
+def check_no_mojibake() -> Report:
+    """没有编码损坏留下的替换字符。
+
+    长文档被不同编辑器来回改过之后，最容易留下 U+FFFD——
+    它看起来只是“一个字有点怪”，实际是内容已经丢了。
+    """
+    report = Report("无乱码")
+    for path in sorted(notes_dir().glob("*.md")):
+        for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+            if "\ufffd" in line:
+                report.problems.append(f"{path.name} 第 {number} 行有编码损坏的替换字符")
+    return report
+
+
+def check_chapter_refs() -> Report:
+    """跨章引用都落在 1–16 之内。"""
+    report = Report("章节引用")
+    for path in sorted(notes_dir().glob("*.md")):
+        text = path.read_text(encoding="utf-8")
+        for raw in CHAPTER_REF_PATTERN.findall(text):
+            number = int(raw)
+            if not 1 <= number <= len(CHAPTER_FILES):
+                report.problems.append(f"{path.name} 引用了不存在的第 {number} 章")
+    return report
+
+
+def check_canonical_phrases() -> Report:
+    """口径契约：该出现的说法在，旧说法一次都不许出现。"""
+    report = Report("口径一致")
+    base = notes_dir()
+    for phrase, names in CANONICAL_PHRASES:
+        for name in names:
+            path = base / name
+            if path.is_file() and phrase not in path.read_text(encoding="utf-8"):
+                report.problems.append(f"{name} 缺少口径「{phrase}」")
+    for path in sorted(base.glob("*.md")):
+        text = path.read_text(encoding="utf-8")
+        for phrase, reason in FORBIDDEN_PHRASES:
+            if phrase in text:
+                report.problems.append(f"{path.name} 残留旧口径「{phrase}」（{reason}）")
+    return report
+
+
+def _without_fences(text: str) -> str:
+    """去掉代码围栏里的内容。
+
+    模板库里嵌着 markdown 模板（`## 1. 问题` 这类），它们在围栏里，
+    不该被当成教程自己的小节标题来数。
+    """
+    kept: list[str] = []
+    in_fence = False
+    for line in text.splitlines():
+        if line.strip().startswith("```"):
+            in_fence = not in_fence
+            continue
+        if not in_fence:
+            kept.append(line)
+    return "\n".join(kept)
+
+
+def check_declared_counts() -> Report:
+    """正文声明的数量与表格/标题的实际行数一致。"""
+    report = Report("声明计数")
+    base = notes_dir()
+    for name, phrase, label, pattern, expected in COUNT_CLAIMS:
+        path = base / name
+        if not path.is_file():
+            continue
+        text = path.read_text(encoding="utf-8")
+        if phrase not in text:
+            report.problems.append(f"{name} 缺少声明「{phrase}」")
+        actual = len(pattern.findall(_without_fences(text)))
+        if actual != expected:
+            report.problems.append(f"{name} 的{label}是 {actual} 项，与声明的 {expected} 项不一致")
+    return report
+
+
 CHECKS = (
     check_files_exist,
     check_chapter_structure,
@@ -268,6 +401,10 @@ CHECKS = (
     check_relative_links,
     check_index_covers_all,
     check_no_placeholder_left,
+    check_no_mojibake,
+    check_chapter_refs,
+    check_canonical_phrases,
+    check_declared_counts,
     check_table_integrity,
 )
 
