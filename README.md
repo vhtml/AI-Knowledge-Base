@@ -14,7 +14,7 @@
 
 | 目录 | 放什么 | 现状 |
 | --- | --- | --- |
-| `AI/` | AI 领域笔记：Agent / LLM / MCP / Prompt / RAG / Skill / 产品经理 / Infra / 知识动画 等 | `Agent/` `LLM/` `Skill/` `LangGraph/` `AI-Product/` `AI-Infra/` `Knowledge-Film/` 各有一套完整教程，其余待填 |
+| `AI/` | AI 领域笔记：Agent / LLM / MCP / Prompt / RAG / Skill / 产品经理 / Infra / 知识动画 / AI 编程 等 | `Agent/` `LLM/` `Skill/` `LangGraph/` `AI-Product/` `AI-Infra/` `Knowledge-Film/` 各有一套完整教程，`AI-Coding/Claude-Code/` 是一套架构分析教程，其余待填 |
 | `Business/` | 商业知识：Growth / Marketing / Pricing / SaaS / Sales / Self-Media | 骨架，Self-Media/ 一套完整教程 |
 | `Finance/` | 金融知识：Macro / Equity / Portfolio / Valuation | 骨架 |
 | `Projects/` | 独立项目工作区，一个项目一个子目录 | 骨架 |
@@ -104,11 +104,15 @@ python3 scripts/check_self_media_notes.py --verbose  # 逐项列出检查项
 
 python3 scripts/check_knowledge_film_notes.py        # 知识动画教程的笔记结构与口径
 python3 scripts/check_knowledge_film_notes.py --verbose
+
+python3 scripts/check_ai_coding_notes.py             # Claude Code 架构分析的笔记结构与口径
+python3 scripts/check_ai_coding_notes.py --verbose   # 逐项列出检查项
 ```
 
 纯离线检查：链接是否失效、表格列数是否错位、代码围栏是否闭合、索引是否覆盖全部章节；
-知识动画那套还会查**同一个口径有没有在十几章里写岔**。
-改了 `AI/AI-Product/`、`Business/Self-Media/` 或 `AI/Knowledge-Film/` 下的笔记后跑一遍，比通读一遍快。只用标准库，不依赖 `Demos/` 的环境。
+知识动画那套还会查**同一个口径有没有在十几章里写岔**；
+Claude Code 那套还会查**每章有没有证据表、置信度标注与可复核命令**（这套教程写的是黑盒产品，口径比结构更容易坏）。
+改了 `AI/AI-Product/`、`Business/Self-Media/`、`AI/Knowledge-Film/` 或 `AI/AI-Coding/Claude-Code/` 下的笔记后跑一遍，比通读一遍快。只用标准库，不依赖 `Demos/` 的环境。
 
 ### 跑 AI Infra 推理服务教程实验
 
@@ -128,6 +132,13 @@ uv run --project .. python -m infra_lab.selftest    # 全量自检
 那套教程**已改为纯笔记形态**（十二章笔记 + 四份附录），不再附带可运行实验——
 渲染代码每条片子都不一样，写死一份进仓库反而会误导。
 判据和完整施工图在 [`AI/Knowledge-Film/`](AI/Knowledge-Film/README.md)。
+
+### Claude Code 架构分析教程
+
+那套也是**纯笔记形态**（十二章 + 三份附录），不配可运行实验——原因不同：
+Claude Code 没有公开源码，复刻一份"迷你实现"进仓库，读者会把它当成它的内部结构。
+所以它只做公开面取证（官方文档 / 发布的类型契约 / 运行时事件流），每条结论标置信度。
+入口与读法在 [`AI/AI-Coding/Claude-Code/`](AI/AI-Coding/Claude-Code/README.md)。
 
 ### 跑各示例的自检
 
@@ -187,6 +198,7 @@ cd Demos/examples/rag-demo && uv run --project ../.. python -m backend.rag eval
 - 想学 **Skill 怎么写** → [`AI/Skill/`](AI/Skill/README.md)，配 `Demos/examples/skill_lab/`
 - 想学 **LangGraph 及其生态** → [`AI/LangGraph/`](AI/LangGraph/README.md)，配 `Demos/examples/langgraph_lab/`
 - 想学**知识动画（Vibe 知识）怎么从稿子做到成片** → [`AI/Knowledge-Film/`](AI/Knowledge-Film/README.md)（纯笔记教程：十二章 + 四份附录）
+- 想看懂 **Claude Code 的架构与设计取舍**（不开源，靠公开面取证）→ [`AI/AI-Coding/Claude-Code/`](AI/AI-Coding/Claude-Code/README.md)（纯笔记教程：十二章 + 三份附录）
 - 想看**上下文怎么管** → `Demos/examples/chat_cli/README.md` 的上下文管理章节
 - 想看**检索质量怎么评** → `Demos/examples/rag-demo/backend/rag.py` 的 `GOLD` 集
 - 想看**记忆怎么分层** → `Demos/examples/study_planner/backend/memory*.py`
