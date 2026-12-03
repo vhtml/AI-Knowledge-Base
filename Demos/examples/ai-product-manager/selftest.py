@@ -58,6 +58,8 @@ CANONICAL_MARKERS = (
     ("70", "build 阈值 70"),
     ("不确定性预算", "不确定性预算机制"),
     ("维护", "维护成本"),
+    ("R3 决策替代", "风险分级 R3"),
+    ("C_support", "人工支持成本进公式"),
 )
 
 FRONTMATTER_PATTERN = re.compile(r"^---\s*\n(.*?)\n---\s*\n", re.DOTALL)
