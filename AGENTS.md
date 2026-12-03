@@ -69,6 +69,7 @@
 - 可测逻辑放同目录 `selftest.py` 或 `test_*.py`，保证能 `python -m` 直接运行，不依赖 pytest
 - 改了哪个模块就跑对应自检；提交前至少跑一遍相关自检，改动前端再加一次 `npm run build`
 - 改了 `AI/AI-Product/` 下的笔记，额外跑一次 `python3 scripts/check_ai_product_notes.py`——它查的是结构（链接失效、表格错位、围栏未闭合），肉眼看一遍很容易漏
+- 改了 `AI/Knowledge-Film/` 下的笔记，跑一次 `python3 scripts/check_knowledge_film_notes.py`——除了结构，它还查**同一个口径有没有在十几章里写岔**（停留、句长、语速、片名卡位置等）
 - 改了 `Demos/examples/ai-product-manager/` 下的 skill 包，跑一次 `python3 Demos/examples/ai-product-manager/selftest.py`——它查 frontmatter、正文行数、references 齐全、相对链接、围栏闭合、**口径与教程是否分叉**
 - 有确定答案的逻辑（检索质量、参数校验这类）配黄金集评估，结果写进日志文件，方便对比改动前后
 

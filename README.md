@@ -19,7 +19,7 @@
 | `Finance/` | 金融知识：Macro / Equity / Portfolio / Valuation | 骨架 |
 | `Projects/` | 独立项目工作区，一个项目一个子目录 | 骨架 |
 | `Demos/` | **学习实验区**：Python 依赖、`.env`、`.venv` 都在这一层 | `examples/` 13 个示例 + `langgraph-demo/` |
-| `scripts/` | 仓库维护脚本（校验、检查），一个工具一个文件 | `check_ai_product_notes.py`、`check_self_media_notes.py` |
+| `scripts/` | 仓库维护脚本（校验、检查），一个工具一个文件 | `check_ai_product_notes.py`、`check_self_media_notes.py`、`check_knowledge_film_notes.py` |
 | `docs/` | 方案与计划文档 | `superpowers/plans/` |
 
 `AI/` `Business/` `Finance/` `Projects/` 下每个分类目录都带 `.gitkeep`——
@@ -101,10 +101,14 @@ python3 scripts/check_ai_product_notes.py --verbose  # 逐项列出检查项
 
 python3 scripts/check_self_media_notes.py            # 自媒体教程的笔记结构
 python3 scripts/check_self_media_notes.py --verbose  # 逐项列出检查项
+
+python3 scripts/check_knowledge_film_notes.py        # 知识动画教程的笔记结构与口径
+python3 scripts/check_knowledge_film_notes.py --verbose
 ```
 
-纯离线检查：链接是否失效、表格列数是否错位、代码围栏是否闭合、索引是否覆盖全部章节。
-改了 `AI/AI-Product/` 或 `Business/Self-Media/` 下的笔记后跑一遍，比通读一遍快。只用标准库，不依赖 `Demos/` 的环境。
+纯离线检查：链接是否失效、表格列数是否错位、代码围栏是否闭合、索引是否覆盖全部章节；
+知识动画那套还会查**同一个口径有没有在十几章里写岔**。
+改了 `AI/AI-Product/`、`Business/Self-Media/` 或 `AI/Knowledge-Film/` 下的笔记后跑一遍，比通读一遍快。只用标准库，不依赖 `Demos/` 的环境。
 
 ### 跑 AI Infra 推理服务教程实验
 
