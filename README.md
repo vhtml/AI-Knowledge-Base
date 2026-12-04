@@ -181,6 +181,7 @@ cd Demos/examples/rag-demo && uv run --project ../.. python -m backend.rag eval
 - 想学 **Agent 开发（从零手写，不依赖框架）** → [`AI/Agent/`](AI/Agent/README.md)，配 `Demos/examples/agent_lab/`
 - 想补 **模型 API 地基** → [`AI/LLM/`](AI/LLM/README.md)，配 `Demos/examples/llm_lab/`
 - 想学 **AI Infra 推理服务**（显存账、KV cache、连续批处理、量化、调度、容量规划）→ [`AI/AI-Infra/`](AI/AI-Infra/README.md)，配 `Demos/examples/infra_lab/`
+- 想从前端或全栈转向 **企业 AI FDE** → [八周项目教程](AI/FDE/README.md)与[客服工单实验](Demos/examples/fde_lab/README.md)
 - 想学 **AI 产品经理** → [`AI/AI-Product/`](AI/AI-Product/README.md)（纯笔记教程，每章带一个纸上练习）
 - 想学**新手怎么做自媒体**（知乎 / 公众号 / 小红书 / 抖音 / 视频号 / B站 / YouTube / X / Substack）→ [`Business/Self-Media/`](Business/Self-Media/README.md)（19 章 + 4 份附录，每章留一个产出物，含七天起步行动安排）
 - 想学 **Skill 怎么写** → [`AI/Skill/`](AI/Skill/README.md)，配 `Demos/examples/skill_lab/`

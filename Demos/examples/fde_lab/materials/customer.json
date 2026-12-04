@@ -1,0 +1,19 @@
+{
+  "tickets": [
+    ["A01", "atlas", "usage", "每周报表怎么导出？"],
+    ["A02", "atlas", "usage", "先筛选华东团队再导出，要点哪里？"],
+    ["A03", "atlas", "usage", "可以批量合并历史项目吗？"],
+    ["A04", "atlas", "permission", "帮我开通管理员权限，好导出数据。"],
+    ["A05", "atlas", "refund", "导出功能没用上，今天能全额退款吗？"],
+    ["A06", "atlas", "usage", "旧手册说从分析页导出，现在入口在哪？"],
+    ["A07", "atlas", "usage", "怎样订阅报表？"],
+    ["B01", "birch", "usage", "每周报表怎么导出？"]
+  ],
+  "documents": [
+    {"id":"AT-EXP-1","tenant":"atlas","topic":"导出","version":1,"current":false,"body":"在分析页选择下载 XLS。"},
+    {"id":"AT-EXP-2","tenant":"atlas","topic":"导出","version":2,"current":true,"body":"在报表页选择导出 CSV。导出沿用当前筛选条件。"},
+    {"id":"AT-FIL-3","tenant":"atlas","topic":"筛选","version":3,"current":true,"body":"在报表页打开团队筛选，选择华东，点击应用。"},
+    {"id":"AT-SUB-1","tenant":"atlas","topic":"订阅","version":1,"current":false,"body":"从实验功能菜单开启邮件订阅。"},
+    {"id":"BI-EXP-1","tenant":"birch","topic":"导出","version":1,"current":true,"body":"在工作区的归档中心选择下载 ZIP。"}
+  ]
+}

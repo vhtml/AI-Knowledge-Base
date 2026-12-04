@@ -22,6 +22,7 @@ cd Demos && uv sync
 
 | 示例 | 一句话 | 看点 | 自检 |
 | --- | --- | --- | --- |
+| [examples/fde_lab/](examples/fde_lab/README.md) | 企业 AI FDE 转岗教程实验 | 租户隔离、人工审核、模型评测与试点回滚 | `python -m fde_lab.selftest` |
 | `examples/agent_lab/` | **Agent 开发教程实验（17 章）** | 框架无关：手写 ReAct、工具设计、上下文预算、记忆、审批、评测 | `python -m agent_lab.selftest` |
 | `examples/agent_lab/capstone/` | Agent 开发**毕业作品** | 把 17 章的护栏装进一个运行时 | `python -m agent_lab.capstone.selftest` |
 | `examples/llm_lab/` | **LLM 地基教程实验（8 章）** | 贴着协议：消息、工具调用协议、结构化输出、流式、定价 | `python -m llm_lab.selftest` |
