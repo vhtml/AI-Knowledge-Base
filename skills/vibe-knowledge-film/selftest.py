@@ -82,6 +82,8 @@ CANONICAL_TOKENS = (
     ("旁白档", "09-声音.md", "旁白档这个档位"),
     ("4–6 字/秒", "09-声音.md", "旁白档的朗读语速区间"),
     ("事件音", "09-声音.md", "事件音这一层"),
+    ("MiniMax", "09-声音.md", "旁白默认声线来源"),
+    ("edge-tts", "09-声音.md", "旁白的第二档声线来源"),
 )
 
 FRONTMATTER_PATTERN = re.compile(r"^---\s*\n(.*?)\n---\s*\n", re.DOTALL)
@@ -296,6 +298,29 @@ def check_scripts_run(report: Report) -> None:
             )
 
 
+def check_voice_backends(report: Report) -> None:
+    """旁白的后端要接全：文档里列了几条，脚本就得真有几条。
+
+    为什么不靠人看：`--tts` 的取值写错一个，Agent 会照着文档拼出
+    一个跑不通的命令，而报错要等到真跑那一行才出现。
+    """
+    script = SCRIPTS_DIR / "voice.py"
+    if not script.is_file():
+        return
+    result = run_script([str(script), "--help"])
+    if result.returncode != 0:
+        return
+    help_text = result.stdout
+    for backend in ("minimax", "edge", "say", "file", "api"):
+        if backend not in help_text:
+            report.problems.append(
+                f"voice.py --help 里没有 {backend} 后端；文档列了它，脚本却没接上"
+            )
+    for flag in ("--speed", "--edge-rate", "--say-rate", "--list-voices"):
+        if flag not in help_text:
+            report.problems.append(f"voice.py --help 里没有 {flag}")
+
+
 def main() -> int:
     verbose = "--verbose" in sys.argv
 
@@ -310,6 +335,7 @@ def main() -> int:
         Report("口径一致"),
         Report("无占位符"),
         Report("脚本可跑"),
+        Report("旁白后端接全"),
     ]
 
     text = check_frontmatter(reports[0])
@@ -322,6 +348,7 @@ def main() -> int:
     check_canonical(reports[7])
     check_no_placeholders(reports[8])
     check_scripts_run(reports[9])
+    check_voice_backends(reports[10])
 
     print("Vibe 知识动画 Skill · 结构自检")
     for report in reports:

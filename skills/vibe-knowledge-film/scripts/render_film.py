@@ -347,11 +347,12 @@ def run_audio(project: Path, out_dir: Path, args) -> str | None:
     scripts = Path(__file__).resolve().parent
 
     if not args.no_voice:
-        voice = subprocess.run(
-            [sys.executable, str(scripts / "voice.py"), str(project), "--tts", args.tts],
-            capture_output=True,
-            text=True,
-        )
+        voice_cmd = [
+            sys.executable, str(scripts / "voice.py"), str(project), "--tts", args.tts,
+        ]
+        if args.voice:
+            voice_cmd += ["--voice", args.voice]
+        voice = subprocess.run(voice_cmd, capture_output=True, text=True)
         sys.stdout.write(voice.stdout)
         sys.stderr.write(voice.stderr)
         if voice.returncode != 0:
@@ -390,8 +391,12 @@ def main() -> int:
     parser.add_argument("--port", type=int, default=8737, help="预览端口")
     parser.add_argument("--no-voice", action="store_true",
                         help="不生成旁白（原生片型形态：无人声，字幕即内容）")
-    parser.add_argument("--tts", choices=["say", "file", "api"], default="say",
-                        help="旁白来源：say=系统 TTS（默认），file=真人录音，api=OpenAI 兼容端点")
+    parser.add_argument("--tts", choices=["minimax", "edge", "say", "file", "api"],
+                        default="minimax",
+                        help="旁白来源：minimax=MiniMax 温润男声（默认），edge=edge-tts 神经声线，"
+                             "say=系统声线，file=真人录音，api=OpenAI 兼容端点")
+    parser.add_argument("--voice", default=None,
+                        help="旁白声线名（默认按后端取：minimax=温润男声，edge=Xiaoxiao，say=Tingting）")
     parser.add_argument("--bgm", default=None, help="BGM 文件（用户自带，默认不垫）")
     parser.add_argument("--mix-only", action="store_true",
                         help="只重新混音，不重渲画面")

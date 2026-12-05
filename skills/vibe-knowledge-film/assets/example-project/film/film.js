@@ -8,7 +8,7 @@
 // SUBS 与 SCENES 必须写成合法 JSON 字面量：检查器要拿它们和 plan/ 里的
 // 施工图逐字比对。
 
-const CONFIG = { W: 1920, H: 1080, FPS: 30, DUR: 25.6, WORLD: 'C', SUB_BOTTOM: 0.88 };
+const CONFIG = { W: 1920, H: 1080, FPS: 30, DUR: 26.5, WORLD: 'C', SUB_BOTTOM: 0.88 };
 
 const WORLD = {
   bg: '#080c18', bgLift: '#0f1730',
@@ -19,23 +19,23 @@ const WORLD = {
 const FONT = '"PingFang SC", "Hiragino Sans GB", "Heiti SC", "Microsoft YaHei", sans-serif';
 
 const SUBS = [
-  { "t": 1.4, "kind": "title", "text": "一条线，怎么对折", "hold": 3.0 },
-  { "t": 4.6, "kind": "line", "text": "先有一条线，从左边一直画到右边", "hold": 3.0 },
-  { "t": 7.8, "kind": "line", "text": "从正中间{金色}对折，右边这段翻到左边", "hold": 3.0 },
-  { "t": 11.0, "kind": "line", "text": "折完之后，这条线整整短了一半", "hold": 3.0 },
-  { "t": 14.2, "kind": "line", "text": "原来的一整条，现在只剩下{青色}一半长", "hold": 3.0, "note": "0.5 + 0.5 = 1" },
-  { "t": 19.4, "kind": "line", "text": "摊开来看，两段正好是原来那一整条", "hold": 3.0 },
-  { "t": 22.6, "kind": "closing", "text": "一条线，怎么对折", "hold": 3.0, "note": "一条线 · 自制教学演示" }
+  { "t": 1.5, "kind": "title", "text": "一条线，怎么对折", "hold": 3.0 },
+  { "t": 4.6, "kind": "line", "text": "先有一条线，从左边一直画到右边", "hold": 3.1 },
+  { "t": 7.7, "kind": "line", "text": "从正中间{金色}对折，右边这段翻到左边", "hold": 3.4 },
+  { "t": 11.1, "kind": "line", "text": "折完之后，这条线整整短了一半", "hold": 3.0 },
+  { "t": 14.1, "kind": "line", "text": "原来的一整条，现在只剩下{青色}一半长", "hold": 3.4, "note": "0.5 + 0.5 = 1" },
+  { "t": 19.9, "kind": "line", "text": "摊开来看，两段正好是原来那一整条", "hold": 3.6 },
+  { "t": 23.5, "kind": "closing", "text": "一条线，怎么对折", "hold": 3.0, "note": "一条线 · 自制教学演示" }
 ];
 
 const SCENES = [
   { "t0": 0.0, "t1": 4.6, "name": "片名·线起", "fn": "drawTitleScene" },
-  { "t0": 4.6, "t1": 7.8, "name": "线长到头", "fn": "drawGrowScene" },
-  { "t0": 7.8, "t1": 11.0, "name": "中间对折", "fn": "drawFoldScene" },
-  { "t0": 11.0, "t1": 14.2, "name": "短了一半", "fn": "drawShortScene" },
-  { "t0": 14.2, "t1": 19.4, "name": "标注长度", "fn": "drawMeasureScene" },
-  { "t0": 19.4, "t1": 22.6, "name": "摊开回来", "fn": "drawUnfoldScene" },
-  { "t0": 22.6, "t1": 25.6, "name": "结尾卡", "fn": "drawClosingScene" }
+  { "t0": 4.6, "t1": 7.7, "name": "线长到头", "fn": "drawGrowScene" },
+  { "t0": 7.7, "t1": 11.1, "name": "中间对折", "fn": "drawFoldScene" },
+  { "t0": 11.1, "t1": 14.1, "name": "短了一半", "fn": "drawShortScene" },
+  { "t0": 14.1, "t1": 19.9, "name": "标注长度", "fn": "drawMeasureScene" },
+  { "t0": 19.9, "t1": 23.5, "name": "摊开回来", "fn": "drawUnfoldScene" },
+  { "t0": 23.5, "t1": 26.5, "name": "结尾卡", "fn": "drawClosingScene" }
 ];
 
 // 确定性伪随机：星点在初始化时算一次就固定，第 800 帧和第 1 帧是同一批。

@@ -46,7 +46,7 @@ vibe-knowledge-film/
 │   └── voice.md           ← 旁白档：语速与停留的两套口径、混音层次
 ├── assets/                ← 模板与样例工程（不进上下文）
 │   ├── storyboard.md / facts.csv / subtitles.json / timeline.json
-│   └── example-project/   ← 一条 25.6 秒的完整样例工程
+│   └── example-project/   ← 一条 26.5 秒的完整样例工程
 ├── scripts/               ← 可执行，不进上下文
 │   ├── check_film.py      ← 确定性检查器（纯标准库）
 │   ├── render_film.py     ← 渲染器：截图、拼图、编码
@@ -75,7 +75,8 @@ Skill 产出的东西长这样——**分镜表是唯一真相**：
 改文案先改 `plan/storyboard.md`，改完再和代码对账。
 
 `assets/example-project/` 是一份可直接复制的起点：一条讲"把一条线对折"的
-25.6 秒样例，7 镜、纯代码画的画面、自己编的示意数值。
+26.5 秒样例，7 镜、纯代码画的画面、自己编的示意数值。
+它的停留时长是**照着旁白实测出来的**（每句 3.0–3.6 秒），换声线要重算。
 
 **但别直接改它**——它是教学原件，改脏了就交不出去了。
 想改想试，在仓库根的试玩区复制一份：
@@ -102,6 +103,7 @@ python3 skills/vibe-knowledge-film/scripts/check_film.py <工程目录>
 # 旁白：生成 + 过门禁（语音装不进停留、语速不在 4–6 字/秒就报错退出）
 python3 skills/vibe-knowledge-film/scripts/voice.py <工程目录>
 python3 skills/vibe-knowledge-film/scripts/voice.py <工程目录> --list
+python3 skills/vibe-knowledge-film/scripts/voice.py <工程目录> --list-voices
 
 # 混音：事件音 + 旁白 → 带音轨的成片
 python3 skills/vibe-knowledge-film/scripts/mix.py <工程目录>
@@ -131,19 +133,26 @@ python3 skills/vibe-knowledge-film/scripts/render_film.py <工程目录> --jobs 
 
 旁白档**换的是时间账**：语速按朗读算（4–6 字/秒，不是扫读的 4.4–7），
 停留由语音时长顶死（装不进就报错，**不截断语音**），画面必须与语音同步。
-详见 [`references/voice.md`](references/voice.md)。
+默认的语音来自 MiniMax 的温润男声（`mcode-tools` 连接器）；换后端用 `--tts edge` /
+`--tts say` / `--tts file`。详见 [`references/voice.md`](references/voice.md)。
 
 ## 依赖
 
 - **必需**：Python 3.13（只用标准库跑检查器与自检）、系统装了 Chrome（渲染器默认驱动）、
   `ffmpeg` + `ffprobe`（拼联络表、编码成片、混音、量语音时长）。
-- **必需（仅旁白档）**：macOS 的 `say`（系统自带中文声线 `Tingting`，离线）。
-  其它系统用 `--tts file`（放 `plan/voice/`）或 `--tts api`（OpenAI 兼容端点）。
+- **旁白档（默认）**：`mcode-tools` 命令 + 一个已连接的 MiniMax 账号。
+  语音合成走连接器，账号凭据在 MiniMax Code 侧，脚本不读也不打印任何密钥。
+  没有它就退到 `--tts edge`（`pip install edge-tts`，免费无配额）或
+  `--tts say`（macOS 自带 `Tingting`，真离线但机械感明显），
+  再不行用 `--tts file`（把真人录音放 `plan/voice/`）。
 - **可选**：`playwright`（没有 Chrome 时的备选驱动）。
 
 ```bash
 # 没有 Chrome 时（playwright 装在 Demos 环境里，脚本从那里读）
 uv add --project Demos playwright && cd Demos && uv run playwright install chromium
+
+# 想用 edge-tts 而不是 MiniMax 时
+pip install edge-tts
 ```
 
 ## 未验事项
@@ -153,8 +162,15 @@ uv add --project Demos playwright && cd Demos && uv run playwright install chrom
 - `render_film.py` 默认用 Chrome 无头命令行截图；仓库教程里的参考实现用的是 ego lite，
   两者都要求先把视口钉死——本包用窗口尺寸 + 隐藏滚动条实现钉死，**未在多种浏览器上交叉验证**。
 - 确定性检查（`--det`）是**同机同版本**比对；换机器或换浏览器版本的逐字节一致性未验证。
-- 旁白档只在 macOS 的 `say`（`Tingting`）上验过；**其它声线与其它 TTS 后端未验证**。
-- 在线 TTS（`--tts api`）依赖端点支持 `/audio/speech`，**该端点是否支持未验证**。
+- 旁白档验过两个后端：macOS 的 `say`（`Tingting`）与 MiniMax 的
+  `Chinese (Mandarin)_Gentleman`（温润男声，`--speed 1.2`）。
+  **edge-tts 只在试听样本上试过**，没跑过整条流水线；
+  MiniMax 的其余 25 条普通话声线也只做过试听，没跑过整片。
+- **在线 TTS（`--tts api`）依赖端点支持 `/audio/speech`，该端点是否支持未验证**。
+- 在线 TTS（MiniMax / edge-tts）**每次生成的声音不一样**：实测同一句同一参数，
+  两次时长能差 11%。所以在线 TTS 下的音轨**不逐字节可复现**——
+  混音在音轨不变时是可复现的，但重跑 `voice.py` 就换了声音。
+  需要严格可复现就用 `--tts say`。
 - 混音响度**实测过**：旁白档 -14.2 LUFS（目标 -14）、纯事件音档 -18.0 LUFS（目标 -18），
   真峰 -1.1 dBTP。响度超容差会报错退出——响度不达标不会自己暴露。
   同一份输入的音轨已验过逐字节可复现，但**不同机器之间的响度一致性未验证**。
