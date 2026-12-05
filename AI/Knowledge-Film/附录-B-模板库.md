@@ -202,6 +202,19 @@ ffmpeg -y -i film.mp4 -i bgm.mp3 \
   -map 0:v -map "[out]" -c:v copy -c:a aac -b:a 192k -movflags +faststart final.mp4
 ```
 
+带旁白时多一条轨，层次是**人声 > 事件音 > BGM**——
+有人声在场，事件音与 BGM 各压 6dB 让位：
+
+```bash
+ffmpeg -y -i film.mp4 -i voice.wav -i events.wav -i bgm.mp3 \
+  -filter_complex "[1:a]volume=0dB[v];\
+                   [2:a]volume=-6dB[e];\
+                   [3:a]volume=-14dB[b];\
+                   [v][e][b]amix=inputs=3:duration=first:normalize=0,\
+                   loudnorm=I=-14:TP=-1.5:LRA=11[out]" \
+  -map 0:v -map "[out]" -c:v copy -c:a aac -b:a 192k -ar 48000 -movflags +faststart final.mp4
+```
+
 ---
 
 ## B9 · 终检清单（可直接贴进项目 README）
