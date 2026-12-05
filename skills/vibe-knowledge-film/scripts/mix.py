@@ -246,13 +246,18 @@ def mix_tracks(
 
 
 def mux(video: Path, audio: Path, out_path: Path) -> None:
-    """音轨贴到画面上。视频直接 copy，不重编码——重编码会掉画质还慢。"""
+    """音轨贴到画面上。视频直接 copy，不重编码——重编码会掉画质还慢。
+
+    音轨要先 apad 补静音再接上去：结尾卡那几秒本来就没有声音，
+    不补的话音轨比画面短，`-shortest` 会把画面一起截短——片子就少了尾巴。
+    """
     subprocess.run(
         [
             "ffmpeg", "-v", "error", "-y",
             "-i", str(video),
             "-i", str(audio),
-            "-map", "0:v", "-map", "1:a",
+            "-filter_complex", "[1:a]apad[a]",
+            "-map", "0:v", "-map", "[a]",
             "-c:v", "copy",
             "-c:a", "aac", "-b:a", "192k", "-ar", "48000",
             "-movflags", "+faststart",
@@ -262,6 +267,36 @@ def mux(video: Path, audio: Path, out_path: Path) -> None:
         check=True,
         capture_output=True,
     )
+
+
+def probe_duration(path: Path) -> float:
+    """量一个媒体文件的时长（秒）。"""
+    result = subprocess.run(
+        [
+            "ffprobe", "-v", "error",
+            "-show_entries", "format=duration",
+            "-of", "default=noprint_wrappers=1:nokey=1",
+            str(path),
+        ],
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    return float(result.stdout.strip())
+
+
+def check_same_length(video: Path, out_path: Path) -> bool:
+    """成片必须和无声底版一样长。
+
+    为什么要有这道核对：音轨比画面短时，`-shortest` 会把画面一起截短，
+    而成片照样渲得出来——**静默截掉片尾**是最难发现的一类事故。
+    """
+    film_length = probe_duration(video)
+    final_length = probe_duration(out_path)
+    if abs(film_length - final_length) > 0.05:
+        log(f"✗ 成片 {final_length:.2f}s 与底版 {film_length:.2f}s 不等长——片子被截了")
+        return False
+    return True
 
 
 def main() -> int:
@@ -338,6 +373,8 @@ def main() -> int:
 
         final = Path(args.out).expanduser() if args.out else out_dir / "final.mp4"
         mux(film, mixed, final)
+        if not check_same_length(film, final):
+            return 1
         log(f"✓ 成片：{final}")
     except subprocess.CalledProcessError as error:
         detail = error.stderr.decode("utf-8", "replace") if error.stderr else ""
