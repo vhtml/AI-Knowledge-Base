@@ -43,3 +43,7 @@ python3 "$filmtools/render_film.py" sandbox/accumulator --stills 8 11 14 20
 用浏览器打开[同题关键镜头](fourier/film/index.html)，拖动时间条。镜内 0、1.6、3.2 秒对应全片 7.8、9.4、11.0 秒（末端是下一镜切入前的姿态）。开头三条路径重合为合成波，结尾自上而下为 220、550、1210 Hz。横轴均为 10 毫秒，周期数分别为 2.2、5.5、12.1；同一纵轴上振幅为 1、0.5、0.25。任选一个横坐标，三条分量的纵向偏移相加等于开始时合成波的偏移。独立完成第四镜，把频率映射到横坐标、幅度映射到柱高，再对回[毕业分镜](../../../AI/Knowledge-Film/附录-D-毕业作品分镜表.md)。
 
 如需精确对帧，先在仓库根运行 `python3 scripts/new_sandbox.py fourier-shot --from Demos/examples/film_lab/fourier`，再运行 `python3 skills/vibe-knowledge-film/scripts/render_film.py sandbox/fourier-shot --stills 0 1.6 3.2`。这是单镜练习，静帧即可验收。
+
+### 把同一个收入镜头搬到 Remotion
+
+在你已有的 Remotion + TypeScript 工程中，将 [IncomeBar.tsx](IncomeBar.tsx) 复制进 src，在该工程的入口导入它导出的 Root 并传给 registerRoot。使用项目已安装的 CLI，运行 `npx remotion still src/index.ts IncomeBar spring.png --frame=30`；入口文件名不同就替换路径。75 帧的合成先留 15 帧空白，本期柱在随后 30 帧内长到目标高度。截全局第 30 帧时，镜内刚好过去 15 帧，本期柱高 100 像素；截第 45 帧时柱高 200 像素。独立练习时将 80、100 换成 100、90，对照 Canvas 夏季版。该组件复现的是柱形生长镜头。

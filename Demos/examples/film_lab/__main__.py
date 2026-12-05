@@ -5,7 +5,6 @@ import argparse
 import csv
 import json
 import re
-import shutil
 import tempfile
 from pathlib import Path
 
@@ -64,13 +63,18 @@ def build(folder: Path, case: str, texts: list[str], notes: list[str], data: dic
     film.mkdir()
     plan.mkdir()
     starts = [1.5, 4.5, 7.5, 10.5, 13.5, 18.6, 21.6]
+    holds = [3.0] * 7
+    if case == "finance":
+        starts = [1.5, 4.5, 7.6, 11.4, 14.9, 20.5, 23.7]
+        holds = [3.0, 3.1, 3.8, 3.5, 3.5, 3.2, 3.0]
+    duration = round(starts[-1] + holds[-1], 1)
     cues = []
     scenes = []
     for i, (start, text, note) in enumerate(zip(starts, texts, notes, strict=True)):
         kind = "title" if i == 0 else "closing" if i == 6 else "line"
-        cues.append(dict(t=start, hold=3, text=text, kind=kind, note=note))
+        cues.append(dict(t=start, hold=holds[i], text=text, kind=kind, note=note))
         scenes.append(dict(t0=0 if i == 0 else start,
-                           t1=starts[i+1] if i < 6 else 24.6, name=text, fn="drawLesson"))
+                           t1=starts[i+1] if i < 6 else duration, name=text, fn="drawLesson"))
     (plan / "subtitles.json").write_text(encode({"cues": cues}))
     (plan / "timeline.json").write_text(encode({"scenes": scenes}))
     board = ["| 镜 | 字幕 | 画法 | 屏上是什么 | 它在干什么 | 小字 | 观众明白了什么 | 声音 |",
@@ -99,9 +103,10 @@ def build(folder: Path, case: str, texts: list[str], notes: list[str], data: dic
                      for key, value in step.items()]
         for name, value in facts:
             writer.writerow([name, value, "示意", data.get("source", "运行输入数组所得的累加轨迹"), "是"])
-    shutil.copyfile(EXAMPLE / "index.html", film / "index.html")
+    html = (EXAMPLE / "index.html").read_text()
+    (film / "index.html").write_text(re.sub(r"<title>.*?</title>", "<title>动画专题实验</title>", html))
     source = (EXAMPLE / "film.js").read_text()
-    source = re.sub(r"DUR: [\d.]+", "DUR: 24.6", source, count=1)
+    source = re.sub(r"DUR: [\d.]+", f"DUR: {duration}", source, count=1)
     for key, rows in [("SUBS", cues), ("SCENES", scenes)]:
         source, count = re.subn(rf"const {key} = \[.*?\];",
                                 lambda _: f"const {key} = {encode(rows)};", source, count=1, flags=re.S)
