@@ -19,6 +19,7 @@
 | `Finance/` | 金融知识：Macro / Equity / Portfolio / Valuation | 骨架 |
 | `Projects/` | 独立项目工作区，一个项目一个子目录 | 骨架 |
 | `Demos/` | **学习实验区**：Python 依赖、`.env`、`.venv` 都在这一层 | `examples/` 13 个示例 + `langgraph-demo/` |
+| `skills/` | **本仓库自产的 Skill 包**：Agent 加载后直接执行 | `ai-product-manager/`、`vibe-knowledge-film/` |
 | `scripts/` | 仓库维护脚本（校验、检查），一个工具一个文件 | `check_ai_product_notes.py`、`check_self_media_notes.py`、`check_knowledge_film_notes.py` |
 | `docs/` | 方案与计划文档 | `superpowers/plans/` |
 
@@ -42,7 +43,6 @@
 | `Demos/examples/study_planner/` | 学习规划师（SSE 流式 + 记忆系统） | 对话流、目标与待办、**记忆分层与检索** | `python -m study_planner.backend.selftest` |
 | `Demos/examples/life_assistant/` | 三工具 Agent | **工具选择**与**参数校验** | `python -m life_assistant.selftest` |
 | `Demos/examples/skill_lab/` | Skill 制作七天教程 | 7 个可运行实验 + 校验脚本 + 毕业作品 | `python -m skill_lab.selftest` |
-| `Demos/examples/ai-product-manager/` | **AI 产品经理判断技能包** | 六步流水线：三层筛选 → 判据打分 → 单位经济 → 范围形态 → 红线核查 → 给结论 | `python3 Demos/examples/ai-product-manager/selftest.py` |
 | `Demos/examples/skills/` | 最小 skill 样例 | 一个 SKILL.md 长什么样 | — |
 | `Demos/examples/retry-demo/` | 重试与熔断 | 指数退避、熔断器 | — |
 | `Demos/examples/log-demo/` | 日志分级落盘 | loguru 分级 + 轮转 | — |
@@ -53,6 +53,28 @@
 
 表里的自检命令都在 `Demos/examples` 目录下用 `uv run --project ..` 执行，
 完整写法见下方「跑各示例的自检」。
+
+---
+
+## 技能包（`skills/`）
+
+`Demos/examples/` 是给读者跑的，**`skills/` 是给 Agent 加载的**——
+这里的每个目录都会被 Agent 按 frontmatter 自动触发并照着执行。
+
+| 技能包 | 来源教程 | 一句话 | 自检 |
+| --- | --- | --- | --- |
+| `skills/ai-product-manager/` | [`AI/AI-Product/`](AI/AI-Product/README.md) | 六步流水线：三层筛选 → 判据打分 → 单位经济 → 范围形态 → 红线核查 → 给结论 | `python3 skills/ai-product-manager/selftest.py` |
+| `skills/vibe-knowledge-film/` | [`AI/Knowledge-Film/`](AI/Knowledge-Film/README.md) | 十步骨架：选题 → 形象 → 事实表 → 字幕 → 分镜 → 外观 → 渲染 → 时间轴 → 声音 → 成片 | `python3 skills/vibe-knowledge-film/selftest.py --verbose` |
+
+装法是软链（仓库是源，机器上是链接，改仓库即生效）：
+
+```bash
+ln -s "$(pwd)/skills/ai-product-manager"  ~/.agents/skills/ai-product-manager
+ln -s "$(pwd)/skills/vibe-knowledge-film" ~/.agents/skills/vibe-knowledge-film
+```
+
+两个包只用标准库，在仓库根用裸 `python3` 跑，不依赖 `Demos/` 的 uv 环境。
+完整说明见 [`skills/README.md`](skills/README.md)。
 
 ---
 
@@ -197,11 +219,11 @@ cd Demos/examples/rag-demo && uv run --project ../.. python -m backend.rag eval
 - 想补 **模型 API 地基** → [`AI/LLM/`](AI/LLM/README.md)，配 `Demos/examples/llm_lab/`
 - 想学 **AI Infra 推理服务**（显存账、KV cache、连续批处理、量化、调度、容量规划）→ [`AI/AI-Infra/`](AI/AI-Infra/README.md)，配 `Demos/examples/infra_lab/`
 - 想从前端或全栈转向 **企业 AI FDE** → [八周项目教程](AI/FDE/README.md)与[客服工单实验](Demos/examples/fde_lab/README.md)
-- 想学 **AI 产品经理** → [`AI/AI-Product/`](AI/AI-Product/README.md)（纯笔记教程，每章带一个纸上练习）
+- 想学 **AI 产品经理** → [`AI/AI-Product/`](AI/AI-Product/README.md)（纯笔记教程，每章带一个纸上练习），配 [`skills/ai-product-manager/`](skills/ai-product-manager/)（可加载的执行版）
 - 想学**新手怎么做自媒体**（知乎 / 公众号 / 小红书 / 抖音 / 视频号 / B站 / YouTube / X / Substack）→ [`Business/Self-Media/`](Business/Self-Media/README.md)（19 章 + 4 份附录，每章留一个产出物，含七天起步行动安排）
 - 想学 **Skill 怎么写** → [`AI/Skill/`](AI/Skill/README.md)，配 `Demos/examples/skill_lab/`
 - 想学 **LangGraph 及其生态** → [`AI/LangGraph/`](AI/LangGraph/README.md)，配 `Demos/examples/langgraph_lab/`
-- 想学**知识动画（Vibe 知识）怎么从稿子做到成片** → [`AI/Knowledge-Film/`](AI/Knowledge-Film/README.md)（纯笔记教程：十二章 + 五份附录），照[实战作业单](AI/Knowledge-Film/附录-E-实战作业单.md)做一遍，交一条片子
+- 想学**知识动画（Vibe 知识）怎么从稿子做到成片** → [`AI/Knowledge-Film/`](AI/Knowledge-Film/README.md)（纯笔记教程：十二章 + 五份附录），照[实战作业单](AI/Knowledge-Film/附录-E-实战作业单.md)做一遍，交一条片子；配 [`skills/vibe-knowledge-film/`](skills/vibe-knowledge-film/)（可加载的执行版）
 - 想看懂 **Claude Code 的架构与设计取舍**（不开源，靠公开面取证）→ [`AI/AI-Coding/Claude-Code/`](AI/AI-Coding/Claude-Code/README.md)（纯笔记教程：十二章 + 三份附录）
 - 想看**上下文怎么管** → `Demos/examples/chat_cli/README.md` 的上下文管理章节
 - 想看**检索质量怎么评** → `Demos/examples/rag-demo/backend/rag.py` 的 `GOLD` 集

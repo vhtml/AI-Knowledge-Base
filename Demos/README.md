@@ -1,7 +1,8 @@
 # Demos · 唯一的代码区
 
-这一层装下整个仓库的**可运行代码**：依赖、`.env`、`.venv` 都在这里。
-笔记在 `AI/` `Business/` `Finance/`，代码只在这里——不散落到别处。
+这一层装下整个仓库的**教学实验代码**：依赖、`.env`、`.venv` 都在这里。
+笔记在 `AI/` `Business/` `Finance/`，供 Agent 加载的技能包在仓库根 `skills/`——
+三处各管一摊，代码不散落到别处。
 
 ---
 
@@ -32,7 +33,6 @@ cd Demos && uv sync
 | `examples/study_planner/` | 学习规划师（SSE 流式 + 记忆系统） | 对话流、目标与待办、**记忆分层与检索** | `python -m study_planner.backend.selftest` |
 | `examples/life_assistant/` | 三工具 Agent | **工具选择**与**参数校验** | `python -m life_assistant.selftest` |
 | `examples/skill_lab/` | Skill 制作七天教程 | 7 个可运行实验 + 校验脚本 + 毕业作品 | `python -m skill_lab.selftest` |
-| `examples/ai-product-manager/` | **AI 产品经理判断技能包** | 六步流水线：三层筛选 → 判据打分 → 单位经济 → 范围形态 → 红线核查 → 给结论 | `python3 Demos/examples/ai-product-manager/selftest.py` |
 | `examples/skills/` | 最小 skill 样例 | 一个 SKILL.md 长什么样 | — |
 | `examples/retry-demo/` | 重试与熔断 | 指数退避、熔断器 | — |
 | `examples/log-demo/` | 日志分级落盘 | loguru 分级 + 轮转 | — |
@@ -117,6 +117,7 @@ cd Demos/examples/study_planner/frontend && npm install && npm run dev
 ## 目录约定
 
 - `examples/` 下每个示例一个目录，自带 README 写清"怎么跑"
+- 这一层只装**给读者跑的**实验与教学样例；本仓库自产、供 Agent 加载的技能包在仓库根 `skills/`
 - 带前端的服务按 `backend/` 与 `frontend/` 分离
 - 前端接口基地址统一读 `import.meta.env.VITE_API_BASE`，默认 `http://localhost:8000`
 - 可测逻辑放同目录 `selftest.py` 或 `test_*.py`，保证能 `python -m` 直接运行，**不依赖 pytest**
