@@ -33,7 +33,20 @@
 | 包 | 来源教程 | 一句话 | 自检 |
 | --- | --- | --- | --- |
 | [`ai-product-manager/`](ai-product-manager/) | [`AI/AI-Product/`](../AI/AI-Product/README.md) | 六步判断流水线：三层筛选 → 判据打分 → 单位经济 → 范围形态 → 红线核查 → 给结论 | `python3 skills/ai-product-manager/selftest.py` |
-| [`vibe-knowledge-film/`](vibe-knowledge-film/) | [`AI/Knowledge-Film/`](../AI/Knowledge-Film/README.md) | 把抽象概念做成可复现的无人声字幕动画：十步施工图 + 渲染器 | `python3 skills/vibe-knowledge-film/selftest.py --verbose` |
+| [`vibe-knowledge-film/`](vibe-knowledge-film/) | [`AI/Knowledge-Film/`](../AI/Knowledge-Film/README.md) | 把抽象概念做成可复现的知识短片：十步施工图 + 逐帧渲染 + 声音（默认把字幕读出来配旁白） | `python3 skills/vibe-knowledge-film/selftest.py --verbose` |
+
+### 声音的两条档位
+
+`vibe-knowledge-film` 有两种声音形态，判据不同：
+
+| 档位 | 声音 | 怎么出 |
+| --- | --- | --- |
+| **旁白档（默认）** | 字幕被读出来 + 事件音 +（可选）BGM | 默认就是它 |
+| **原生片型档** | 只有事件音，无人声 | `--no-voice` |
+
+旁白档不是给无声片加配音，是**换一套时间账**：语速按朗读算（4–6 字/秒），
+停留由语音时长顶死（装不进就报错，不截断），画面必须与语音同步。
+详见 [`skills/vibe-knowledge-film/references/voice.md`](vibe-knowledge-film/references/voice.md)。
 
 ---
 

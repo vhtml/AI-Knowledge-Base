@@ -64,7 +64,7 @@
 | 技能包 | 来源教程 | 一句话 | 自检 |
 | --- | --- | --- | --- |
 | `skills/ai-product-manager/` | [`AI/AI-Product/`](AI/AI-Product/README.md) | 六步流水线：三层筛选 → 判据打分 → 单位经济 → 范围形态 → 红线核查 → 给结论 | `python3 skills/ai-product-manager/selftest.py` |
-| `skills/vibe-knowledge-film/` | [`AI/Knowledge-Film/`](AI/Knowledge-Film/README.md) | 十步骨架：选题 → 形象 → 事实表 → 字幕 → 分镜 → 外观 → 渲染 → 时间轴 → 声音 → 成片 | `python3 skills/vibe-knowledge-film/selftest.py --verbose` |
+| `skills/vibe-knowledge-film/` | [`AI/Knowledge-Film/`](AI/Knowledge-Film/README.md) | 十步骨架：选题 → 形象 → 事实表 → 字幕 → 分镜 → 外观 → 渲染 → 时间轴 → 声音 → 成片（默认把字幕读出来配旁白） | `python3 skills/vibe-knowledge-film/selftest.py --verbose` |
 
 装法是软链（仓库是源，机器上是链接，改仓库即生效）：
 
