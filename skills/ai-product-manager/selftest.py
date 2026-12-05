@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""校验 AI 产品经理 Skill 包（`Demos/examples/ai-product-manager/`）的结构完整性。
+"""校验 AI 产品经理 Skill 包（`skills/ai-product-manager/`）的结构完整性。
 
 这个脚本解决什么问题：Skill 包会被 Agent 按 frontmatter 和相对链接加载，
 所以坏了不会报错，只会**静默失效**——链接指向不存在的文件，Agent 读不到；
@@ -10,8 +10,8 @@
 它是纯只读检查：不联网、不调模型、不写任何文件，只用标准库。
 
 用法：
-    python3 Demos/examples/ai-product-manager/selftest.py              # 在仓库根目录执行
-    python3 Demos/examples/ai-product-manager/selftest.py --verbose    # 逐项列出检查项
+    python3 skills/ai-product-manager/selftest.py              # 在仓库根目录执行
+    python3 skills/ai-product-manager/selftest.py --verbose    # 逐项列出检查项
 
 退出码 0 表示全部通过，1 表示有检查项失败。
 """

@@ -3,7 +3,7 @@
 把《Vibe 知识动画》十二章教程变成一份**能被 Agent 加载执行**的技能：
 一个抽象概念 → 一套施工图 → 一条从施工图渲出来的 mp4。
 
-- 判据来源：仓库里的 [`AI/Knowledge-Film/`](../../../AI/Knowledge-Film/) 十二章 + 附录 B/C/D/E。
+- 判据来源：仓库里的 [`AI/Knowledge-Film/`](../../AI/Knowledge-Film/) 十二章 + 附录 B/C/D/E。
 - 这个包**不另立标准**：阈值、模板、失败模式都以那套为准，本包只把它们变成能按顺序执行的流程与脚本。
 
 ## 装法
@@ -11,7 +11,7 @@
 仓库里不存运行时状态，装法是软链：
 
 ```bash
-ln -s "$(pwd)/Demos/examples/vibe-knowledge-film" ~/.agents/skills/vibe-knowledge-film
+ln -s "$(pwd)/skills/vibe-knowledge-film" ~/.agents/skills/vibe-knowledge-film
 ```
 
 装完这个目录就是一个标准 skill 包：Agent 按 `SKILL.md` 的 frontmatter 触发，
@@ -78,18 +78,18 @@ Skill 产出的东西长这样——**分镜表是唯一真相**：
 
 ```bash
 # 包结构自检（改了包就跑）
-python3 Demos/examples/vibe-knowledge-film/selftest.py
+python3 skills/vibe-knowledge-film/selftest.py
 
 # 检查工程：施工图 ↔ 渲染代码是否对得上，指标是否达标
-python3 Demos/examples/vibe-knowledge-film/scripts/check_film.py <工程目录>
+python3 skills/vibe-knowledge-film/scripts/check_film.py <工程目录>
 
 # 渲染：顺序是死的——检查图 → 确定性 → 全片
-python3 Demos/examples/vibe-knowledge-film/scripts/render_film.py <工程目录> --sheet 3 8 15 22
-python3 Demos/examples/vibe-knowledge-film/scripts/render_film.py <工程目录> --stills 5.9 18.1
-python3 Demos/examples/vibe-knowledge-film/scripts/render_film.py <工程目录> --motion 8.2 10.6
-python3 Demos/examples/vibe-knowledge-film/scripts/render_film.py <工程目录> --det
-python3 Demos/examples/vibe-knowledge-film/scripts/render_film.py <工程目录> --clip 0 12
-python3 Demos/examples/vibe-knowledge-film/scripts/render_film.py <工程目录> --jobs 4
+python3 skills/vibe-knowledge-film/scripts/render_film.py <工程目录> --sheet 3 8 15 22
+python3 skills/vibe-knowledge-film/scripts/render_film.py <工程目录> --stills 5.9 18.1
+python3 skills/vibe-knowledge-film/scripts/render_film.py <工程目录> --motion 8.2 10.6
+python3 skills/vibe-knowledge-film/scripts/render_film.py <工程目录> --det
+python3 skills/vibe-knowledge-film/scripts/render_film.py <工程目录> --clip 0 12
+python3 skills/vibe-knowledge-film/scripts/render_film.py <工程目录> --jobs 4
 ```
 
 两个脚本退出码都是 0/1，stdout 是 JSON，诊断走 stderr。
@@ -104,7 +104,7 @@ python3 Demos/examples/vibe-knowledge-film/scripts/render_film.py <工程目录>
 - **可选**：`ffmpeg`（拼联络表与编码成片）。
 
 ```bash
-# 没有 Chrome 时
+# 没有 Chrome 时（playwright 装在 Demos 环境里，脚本从那里读）
 uv add --project Demos playwright && cd Demos && uv run playwright install chromium
 ```
 

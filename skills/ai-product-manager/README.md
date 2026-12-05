@@ -39,7 +39,7 @@
 
 ```bash
 # 仓库根目录执行
-ln -s "$(pwd)/Demos/examples/ai-product-manager" ~/.agents/skills/ai-product-manager
+ln -s "$(pwd)/skills/ai-product-manager" ~/.agents/skills/ai-product-manager
 ```
 
 装完 Agent 就能在会话里自动加载。验证：
@@ -71,13 +71,15 @@ ls -la ~/.agents/skills/ai-product-manager/     # 软链指向仓库，编辑仓
 
 ```
 ai-product-manager/
+├── README.md                     本文件
 ├── SKILL.md                      主文件：六步流水线，常驻上下文的是它的 description
-└── references/
-    ├── scoring.md                打分卡、任务账本、排序公式、不确定性预算
-    ├── economics.md              成本六项、单位经济、延迟预算、降本排序
-    ├── evaluation.md             三层评测、评测集结构、门禁、模型评分五陷阱
-    ├── compliance.md             合规时点、治理等级、红线清单、风险登记册
-    └── deliverables.md           11 份产出模板（PRD / 评测集 / 指标 / 风险 / 灰度）
+├── references/
+│   ├── scoring.md                打分卡、任务账本、排序公式、不确定性预算
+│   ├── economics.md              成本六项、单位经济、延迟预算、降本排序
+│   ├── evaluation.md             三层评测、评测集结构、门禁、模型评分五陷阱
+│   ├── compliance.md             合规时点、治理等级、红线清单、风险登记册
+│   └── deliverables.md           11 份产出模板（PRD / 评测集 / 指标 / 风险 / 灰度）
+└── selftest.py                   包结构与口径自检（纯标准库，在仓库根直接跑）
 ```
 
 **渐进式披露**：Agent 默认只加载 `SKILL.md`（265 行），
@@ -88,7 +90,7 @@ ai-product-manager/
 ## 自检
 
 ```bash
-python3 Demos/examples/ai-product-manager/selftest.py
+python3 skills/ai-product-manager/selftest.py
 ```
 
 检查六件事：frontmatter 合法、正文行数在预算内、references 齐全、
@@ -102,7 +104,7 @@ python3 Demos/examples/ai-product-manager/selftest.py
 | 位置 | 作用 |
 | --- | --- |
 | `AI/AI-Product/` | 教程原文，讲**为什么**这么判、要论证依据时回去查 |
-| `Demos/examples/ai-product-manager/` | 本包，讲**怎么执行**，Agent 加载后照着走 |
+| `skills/ai-product-manager/` | 本包，讲**怎么执行**，Agent 加载后照着走 |
 | `AI/Skill/` | 「怎么写 skill」的教程，本包是它的应用实例 |
 
 **口径单一来源**：权重与阈值以教程第 3 章为准，本包跟随。
@@ -112,9 +114,10 @@ python3 Demos/examples/ai-product-manager/selftest.py
 
 ## 已知取舍
 
-- **不打包实验**：这个包的产出是判断与文档，不是可运行的程序。
-  按仓库规范，`Demos/examples/` 下每个目录都该对应一份可跑的学习材料——
-  本包提供 `selftest.py` 作为结构校验，但没有业务代码可跑。
+- **住在 `skills/`，不在 `Demos/examples/`**：这个包的产出是判断与文档，不是可运行的程序。
+  `Demos/examples/` 的判据是「读者会去跑它」，这个包的判据是「Agent 会加载它」——
+  它是被 Agent 加载执行的产物，不是给读者跑的学习材料，所以放在仓库根的 `skills/`。
+  代价是没有业务代码可跑，`selftest.py` 只查结构与口径这两样。
 - **不内置案例**：教程附录-D 已有 4 个完整案例，重复放进来只会腐化。
   需要示例时去查教程。
 - **法规时点会过期**：`references/compliance.md` 里的时点写明了「用前必须复核」，

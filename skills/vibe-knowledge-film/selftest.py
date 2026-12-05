@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""校验 Vibe 知识动画 Skill 包（`Demos/examples/vibe-knowledge-film/`）的结构与口径。
+"""校验 Vibe 知识动画 Skill 包（`skills/vibe-knowledge-film/`）的结构与口径。
 
 这个脚本解决什么问题：Skill 包会被 Agent 按 frontmatter 与相对链接加载，
 所以坏了不会报错，只会**静默失效**——链接指向不存在的文件，Agent 读不到；
@@ -10,8 +10,8 @@
 （都不产生文件），用来确认"脚本能跑"这条硬要求。
 
 用法：
-    python3 Demos/examples/vibe-knowledge-film/selftest.py            # 在仓库根目录执行
-    python3 Demos/examples/vibe-knowledge-film/selftest.py --verbose  # 逐项列出检查项
+    python3 skills/vibe-knowledge-film/selftest.py            # 在仓库根目录执行
+    python3 skills/vibe-knowledge-film/selftest.py --verbose  # 逐项列出检查项
 
 退出码 0 表示全部通过，1 表示有检查项失败。
 """
@@ -23,8 +23,21 @@ import sys
 from dataclasses import dataclass, field
 from pathlib import Path
 
+def _find_repo_root(start: Path) -> Path:
+    """向上找仓库根：认 AGENTS.md。
+
+    为什么不用固定层数：这个包的目录深度会变（挪出 `Demos/`、放进 `skills/`），
+    写死 `parents[N]` 一旦深度变了，口径核对会静默退化成「跳过」而不是报错——
+    教程文件全部读不到，自检照样显示通过，最重要的那道口径检查就没了。
+    """
+    for candidate in (start, *start.parents):
+        if (candidate / "AGENTS.md").is_file():
+            return candidate
+    raise RuntimeError("找不到仓库根：向上没有 AGENTS.md")
+
+
 SKILL_DIR = Path(__file__).resolve().parent
-REPO_ROOT = SKILL_DIR.parents[2]
+REPO_ROOT = _find_repo_root(SKILL_DIR)
 TUTORIAL_DIR = REPO_ROOT / "AI" / "Knowledge-Film"
 
 SKILL_MD = SKILL_DIR / "SKILL.md"
