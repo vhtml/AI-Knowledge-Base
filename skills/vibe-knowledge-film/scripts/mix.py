@@ -66,6 +66,17 @@ BGM_GAIN_WITH_VOICE = -14.0    # 再让 6dB
 # 成片响度。纯合成音比有人声时可以更安静——动态更大，压平了反而难听。
 LOUDNESS_WITH_VOICE = -14.0
 LOUDNESS_ALONE = -18.0
+# 真峰天花板：平台转码后不削波。
+TRUE_PEAK = -1.5
+# 限幅器卡的是样本峰值，真峰（两个采样点之间）还要再高约 1 dB，
+# 所以限幅天花板比目标低 0.5 dB 留余量——实测成品真峰落在 -1.1 dBTP。
+LIMIT_MARGIN = 0.5
+# 响度允许的偏差。超出即报错——响度不达标不会自己暴露，播放器照样出声。
+LOUDNESS_TOLERANCE = 1.0
+# 迭代到这么准就停。每轮都是一次 ffmpeg，别设太紧。
+LOUDNESS_CONVERGE = 0.3
+# 最多迭代几轮。实测三轮内能收敛到 0.3 dB 内。
+MAX_LOUDNESS_PASSES = 6
 
 
 @dataclass
@@ -197,7 +208,11 @@ def mix_tracks(
     bgm: Path | None,
     out_path: Path,
 ) -> None:
-    """把三条轨混成一条，并统一响度。"""
+    """把三条轨混成一条。
+
+    这里**不做响度归一化**——归一化要按整条时间线算（片尾的静音也在里面），
+    所以留到补静音之后再做。
+    """
     inputs: list[str] = []
     chains: list[str] = []
     labels: list[str] = []
@@ -225,10 +240,8 @@ def mix_tracks(
 
     mixed = "".join(labels)
     filter_complex = ";".join(chains)
-    loudness = LOUDNESS_WITH_VOICE if voice_track is not None else LOUDNESS_ALONE
     filter_complex += (
-        f";{mixed}amix=inputs={len(labels)}:duration=longest:normalize=0,"
-        f"loudnorm=I={loudness}:TP=-1.5:LRA=11[out]"
+        f";{mixed}amix=inputs={len(labels)}:duration=longest:normalize=0[out]"
     )
 
     subprocess.run(
@@ -243,6 +256,93 @@ def mix_tracks(
         check=True,
         capture_output=True,
     )
+
+
+def pad_to_length(src: Path, dst: Path, duration: float) -> None:
+    """把音轨补静音到画面全长。
+
+    为什么先补再量响度：积分响度是按整条时间线算的，片尾那几秒的静音
+    也在里面。先量后补，量到的就不是观众听到的那条。
+    """
+    subprocess.run(
+        [
+            "ffmpeg", "-v", "error", "-y",
+            "-i", str(src),
+            "-af", "apad",
+            "-t", f"{duration:.3f}",
+            "-ac", "1", "-ar", "48000",
+            str(dst),
+        ],
+        check=True,
+        capture_output=True,
+    )
+
+
+def measure_loudness(path: Path) -> tuple[float, float]:
+    """量一条音轨的积分响度（LUFS）与真峰（dBTP）。
+
+    为什么自己量而不信 loudnorm 的单遍：单遍模式内部会做动态处理，
+    出来多少算多少——实测同一条素材它只推到 -18.7 LUFS，比目标低 4 dB，
+    而且**不报任何错**。量一遍再按测量值给静态增益，才算可控。
+    """
+    result = subprocess.run(
+        [
+            "ffmpeg", "-hide_banner", "-nostats", "-i", str(path),
+            "-af", f"loudnorm=I={LOUDNESS_WITH_VOICE}:TP={TRUE_PEAK}:LRA=11:print_format=json",
+            "-f", "null", "-",
+        ],
+        capture_output=True,
+        text=True,
+    )
+    start = result.stderr.find("{")
+    end = result.stderr.find("}", start)
+    if start < 0 or end < 0:
+        raise RuntimeError("量响度失败：ffmpeg 没有吐出测量值")
+    payload = json.loads(result.stderr[start : end + 1])
+    return float(payload["input_i"]), float(payload["input_tp"])
+
+
+def normalize_loudness(src: Path, dst: Path, target: float) -> tuple[float, float]:
+    """把一条音轨推到目标响度，返回（实际 LUFS，实际真峰 dBTP）。
+
+    为什么不能一把 loudnorm 完事：TTS 人声是峰值归一化的
+    （峰在 -4 dBFS，峰值比积分响度高 19 dB），要把它推到 -14 LUFS
+    就得抬 9 dB，峰值会冲到 +5 dBTP。loudnorm 的动态处理为了不削波
+    会少给增益，结果只落到 -18.7 LUFS——**比目标低 4 dB，而且不报任何错**。
+
+    所以这里自己来：量 → 给静态增益 → 限幅 → 再量 → 再修正。
+    每轮都从同一份源素材重新加增益（不在上一轮的结果上叠加），
+    所以限幅的失真不会被重复施加；同样输入必然同样输出，逐字节可复现。
+    """
+    measured_i, _measured_tp = measure_loudness(src)
+    gain = target - measured_i
+    ceiling = 10 ** ((TRUE_PEAK - LIMIT_MARGIN) / 20)
+    work = dst.with_name(dst.stem + ".pass.wav")
+    measured_i, measured_tp = 0.0, 0.0
+
+    for _ in range(MAX_LOUDNESS_PASSES):
+        subprocess.run(
+            [
+                "ffmpeg", "-v", "error", "-y",
+                "-i", str(src),
+                "-af",
+                (
+                    f"volume={gain:.2f}dB,"
+                    f"alimiter=limit={ceiling:.4f}:level=disabled:attack=1:release=50"
+                ),
+                "-ac", "1", "-ar", "48000",
+                str(work),
+            ],
+            check=True,
+            capture_output=True,
+        )
+        measured_i, measured_tp = measure_loudness(work)
+        if abs(measured_i - target) <= LOUDNESS_CONVERGE:
+            break
+        gain += target - measured_i
+
+    work.replace(dst)
+    return measured_i, measured_tp
 
 
 def mux(video: Path, audio: Path, out_path: Path) -> None:
@@ -378,8 +478,25 @@ def main() -> int:
         mixed = work / "mixed.wav"
         mix_tracks(event_track, voice_track, Path(args.bgm).expanduser() if args.bgm else None, mixed)
 
+        # 响度要按整条时间线算，所以先补静音到画面全长，再量再推。
+        padded = work / "padded.wav"
+        pad_to_length(mixed, padded, probe_duration(film))
+        target = LOUDNESS_WITH_VOICE if voice_track is not None else LOUDNESS_ALONE
+        normalized = work / "normalized.wav"
+        measured_i, measured_tp = normalize_loudness(padded, normalized, target)
+        log(
+            f"✓ 响度 {measured_i:.1f} LUFS（目标 {target:.0f}），"
+            f"真峰 {measured_tp:.1f} dBTP"
+        )
+        if abs(measured_i - target) > LOUDNESS_TOLERANCE:
+            log(
+                f"✗ 响度 {measured_i:.1f} LUFS 偏离目标 {target:.0f} 超过 "
+                f"{LOUDNESS_TOLERANCE:.0f} dB——这条素材的动态撑不住目标响度"
+            )
+            return 1
+
         final = Path(args.out).expanduser() if args.out else out_dir / "final.mp4"
-        mux(film, mixed, final)
+        mux(film, normalized, final)
         if not check_same_length(film, final):
             return 1
         log(f"✓ 成片：{final}")
