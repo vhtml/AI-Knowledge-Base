@@ -20,7 +20,7 @@
 > 上面两组数字（话题参与量、PaperClip 的人力与工期）都来自公开报道的转述，
 > 没有逐条核到原始出处；引用前请以原始报道为准——这也是第 3 章对别人的要求。
 
-这套教程**十二章笔记 + 五份附录 + 一份实战作业单**，一章一个主题。
+这套教程**十二章笔记 + 五份附录（含实战作业单）**，一章一个主题。
 每章交的是**判断标准**：形态指标、可画性判定、事实出处、体检口径、
 渲染纯度、时间轴卡点、声音登记、终检门槛——这些是能背下来、能拿来审片的东西。
 
@@ -31,6 +31,27 @@
 每一步写清做什么、交什么、怎么算过，以及哪一步交给大模型、怎么验收它的产出。
 
 ---
+
+## 第一次做出对折短片
+
+从仓库根开始，需要 Python、Chrome、ffmpeg 和 ffprobe。下面先取几个时刻检查，通常在这一步就能发现文字不清、坐标错误或转场不连贯。完整样例、声音后端与依赖见[技能说明](../../skills/vibe-knowledge-film/README.md)。
+
+```bash
+python3 scripts/new_sandbox.py first-fold
+filmtools=skills/vibe-knowledge-film/scripts
+project=sandbox/first-fold
+python3 "$filmtools/check_film.py" "$project"
+python3 "$filmtools/render_film.py" "$project" --sheet 3 8 15 22 --stills 8 --motion 7.6 8.6 --det
+python3 "$filmtools/render_film.py" "$project" --clip 0 1
+```
+
+打开工程的 `out/sheet.png` 看顺序，`out/stills/` 看原尺寸字幕，`out/motion.png` 看对折开始前后。8 秒附近应进入折叠动作，15 秒附近显示两段长度。最后一条命令产生 30 张 PNG，范围从第 0 帧到第 29 帧。需要播放这个短段时，用 `ffmpeg -framerate 30 -i "$project/out/frames/%05d.png" -frames:v 30 -pix_fmt yuv420p "$project/out/first-second.mp4"` 编成一秒预览。
+
+**第二遍只改一镜。** 新开 `first-fold-edit` 副本，把“对折”改为“折叠”，同步修改 plan/storyboard.md、plan/subtitles.json 和 film/film.js 的 SUBS；然后只改 film/scenes.js 里折叠动作的速度。先故意保留一处旧字幕，确认检查器指出哪一镜，再改正并截同一时刻对照。换新副本可避免复用修改前的缓存帧。
+
+**需要交片时**，在 macOS 有可用中文系统声线的机器上运行 `python3 "$filmtools/render_film.py" "$project" --tts say --jobs 2`；其他系统可按技能说明准备逐句录音并指定 `--tts file`。输出是无声底版 `out/film.mp4` 和混音成片 `out/final.mp4`。随后运行 `python3 "$filmtools/check_film.py" "$project" --delivery voice`。制作无人声版时用 `--no-voice` 渲染、`--delivery no-voice` 验收，保留事件音。工作阶段显示“旁白待生成”属正常；交付档位缺清单、缺录音或缺最终音轨都会报错。按自己的 CONFIG.DUR × FPS 计算期望帧数，例如 26.5 秒 × 30 = 795 帧。
+
+做完第一次导出，可按[六类视频学习路线](应用路线与专题练习.md)选择新题，或直接做[换期数据、程序状态、傅里叶关键镜头实验](../../Demos/examples/film_lab/README.md)。
 
 ## 这套教程的前提假设
 

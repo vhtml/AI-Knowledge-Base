@@ -26,6 +26,7 @@
 """
 from __future__ import annotations
 
+import json
 import re
 import sys
 from dataclasses import dataclass, field
@@ -470,6 +471,23 @@ def check_homework_templates() -> Report:
     return report
 
 
+def check_sample_duration() -> Report:
+    """样例 README 的每一处时长都应与实际场景末尾和配置一致。"""
+    report = Report("对折样例时长")
+    package = repo_root() / "skills/vibe-knowledge-film"
+    example = package / "assets/example-project"
+    try:
+        end = float(json.loads((example / "plan/timeline.json").read_text())["scenes"][-1]["t1"])
+        config = (example / "film/film.js").read_text()
+        match = re.search(r"\bDUR:\s*([\d.]+)", config)
+        mentions = re.findall(r"([\d.]+) 秒(?:的完整样例工程|样例)", (package / "README.md").read_text())
+        if not match or not mentions or any(float(v) != end for v in [match[1], *mentions]):
+            report.problems.append(f"说明 {mentions}、CONFIG.DUR、末镜终点 {end} 应相同")
+    except (OSError, ValueError, KeyError, IndexError, TypeError) as exc:
+        report.problems.append(f"无法读取对折样例：{exc}")
+    return report
+
+
 CHECKS = (
     check_files_exist,
     check_chapter_structure,
@@ -484,6 +502,7 @@ CHECKS = (
     check_homework_structure,
     check_homework_steps,
     check_homework_templates,
+    check_sample_duration,
 )
 
 
