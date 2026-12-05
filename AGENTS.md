@@ -9,6 +9,7 @@
 | `AI/` `Business/` `Finance/` | 按领域分类的**知识笔记** | 读给人看的判断依据，不是给人跑的程序 | `AI/AI-Product/`、`AI/LangGraph/` |
 | `Demos/` | 与教程配套的**可运行实验** | 读者会去跑它，跑挂了等于没学会 | `Demos/examples/langgraph_lab/` |
 | `skills/` | 本仓库自产的 **Skill 包** | Agent 会加载它并照着执行 | `skills/ai-product-manager/` |
+| `sandbox/` | **临时试玩区**：改样例、试渲染 | 产物是一次性的，不进版本库 | `sandbox/`（整目录 git 忽略） |
 | `scripts/` | 仓库**维护工具** | 只服务于仓库自己，不产出教学内容 | `scripts/check_ai_product_notes.py` |
 | `Projects/` | 独立项目工作区 | 一个项目一个子目录 | |
 | `docs/` | 方案与计划文档 | 过程性文档，不是知识沉淀 | `docs/superpowers/plans/` |
@@ -50,6 +51,9 @@
 - `skills/` 下的技能包不带 `pyproject.toml`：只用标准库，在仓库根用裸 `python3` 跑，不走 `uv run --project ..`；
   确需第三方依赖时，在包内 README 写清依赖与安装方式
 - 空目录里放一个 `.gitkeep`——空目录也要能被 git 跟踪，否则 clone 出来就散架了
+- **想改样例、想试渲染，去 `sandbox/`**：`python3 scripts/new_sandbox.py <名字>`
+  会把样例工程复制一份到 `sandbox/<名字>/`，那份随便改、随便渲——
+  `sandbox/` 整个目录被 git 忽略。**技能包里的样例工程是原件，保持干净**。
 - 笔记里不放大段可运行代码；代码也不写进笔记
 - 示例的自检可以顺带确认**配套笔记在位**（轻量，如 `check_notes_exist()`）；
   **深度结构校验**——链接是否失效、表格列数是否错位、代码围栏是否闭合——

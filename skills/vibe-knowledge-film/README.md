@@ -77,6 +77,19 @@ Skill 产出的东西长这样——**分镜表是唯一真相**：
 `assets/example-project/` 是一份可直接复制的起点：一条讲"把一条线对折"的
 25.6 秒样例，7 镜、纯代码画的画面、自己编的示意数值。
 
+**但别直接改它**——它是教学原件，改脏了就交不出去了。
+想改想试，在仓库根的试玩区复制一份：
+
+```bash
+python3 scripts/new_sandbox.py 我的第一条片子
+cd sandbox/我的第一条片子
+# 改 plan/ 里的东西，然后
+python3 ../../skills/vibe-knowledge-film/scripts/check_film.py .
+python3 ../../skills/vibe-knowledge-film/scripts/render_film.py . --jobs 4
+```
+
+`sandbox/` 整个目录被 git 忽略，改脏了、渲出一堆帧，都不影响仓库。
+
 ## 命令
 
 ```bash

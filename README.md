@@ -20,6 +20,7 @@
 | `Projects/` | 独立项目工作区，一个项目一个子目录 | 骨架 |
 | `Demos/` | **学习实验区**：Python 依赖、`.env`、`.venv` 都在这一层 | `examples/` 13 个示例 + `langgraph-demo/` |
 | `skills/` | **本仓库自产的 Skill 包**：Agent 加载后直接执行 | `ai-product-manager/`、`vibe-knowledge-film/` |
+| `sandbox/` | **临时试玩区**：改样例、试渲染，整目录 git 忽略 | `python3 scripts/new_sandbox.py <名字>` |
 | `scripts/` | 仓库维护脚本（校验、检查），一个工具一个文件 | `check_ai_product_notes.py`、`check_self_media_notes.py`、`check_knowledge_film_notes.py` |
 | `docs/` | 方案与计划文档 | `superpowers/plans/` |
 
