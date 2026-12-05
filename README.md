@@ -129,9 +129,13 @@ uv run --project .. python -m infra_lab.selftest    # 全量自检
 
 ### Vibe 知识动画教程
 
-那套教程**已改为纯笔记形态**（十二章笔记 + 四份附录），不再附带可运行实验——
+那套教程是**纯笔记形态**（十二章笔记 + 五份附录），不配可运行实验——
 渲染代码每条片子都不一样，写死一份进仓库反而会误导。
 判据和完整施工图在 [`AI/Knowledge-Film/`](AI/Knowledge-Film/README.md)。
+
+动手的部分放在一份**实战作业单**里：[附录-E](AI/Knowledge-Film/附录-E-实战作业单.md)
+把十二章串成十步，从选题走到渲出一条成片，每步写清做什么、交什么、怎么算过，
+以及哪一步交给大模型、怎么验收它的产出。
 
 ### Claude Code 架构分析教程
 
@@ -197,7 +201,7 @@ cd Demos/examples/rag-demo && uv run --project ../.. python -m backend.rag eval
 - 想学**新手怎么做自媒体**（知乎 / 公众号 / 小红书 / 抖音 / 视频号 / B站 / YouTube / X / Substack）→ [`Business/Self-Media/`](Business/Self-Media/README.md)（19 章 + 4 份附录，每章留一个产出物，含七天起步行动安排）
 - 想学 **Skill 怎么写** → [`AI/Skill/`](AI/Skill/README.md)，配 `Demos/examples/skill_lab/`
 - 想学 **LangGraph 及其生态** → [`AI/LangGraph/`](AI/LangGraph/README.md)，配 `Demos/examples/langgraph_lab/`
-- 想学**知识动画（Vibe 知识）怎么从稿子做到成片** → [`AI/Knowledge-Film/`](AI/Knowledge-Film/README.md)（纯笔记教程：十二章 + 四份附录）
+- 想学**知识动画（Vibe 知识）怎么从稿子做到成片** → [`AI/Knowledge-Film/`](AI/Knowledge-Film/README.md)（纯笔记教程：十二章 + 五份附录），照[实战作业单](AI/Knowledge-Film/附录-E-实战作业单.md)做一遍，交一条片子
 - 想看懂 **Claude Code 的架构与设计取舍**（不开源，靠公开面取证）→ [`AI/AI-Coding/Claude-Code/`](AI/AI-Coding/Claude-Code/README.md)（纯笔记教程：十二章 + 三份附录）
 - 想看**上下文怎么管** → `Demos/examples/chat_cli/README.md` 的上下文管理章节
 - 想看**检索质量怎么评** → `Demos/examples/rag-demo/backend/rag.py` 的 `GOLD` 集
