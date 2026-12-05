@@ -194,6 +194,9 @@ ffmpeg -y \
   -map "[out]" -ac 1 -ar 44100 events.wav
 ```
 
+四个事件名（`split` / `rise` / `merge` / `noise`）各自的固定配方见
+[09-声音](09-声音.md) 第 4 节；随机噪声那一条的种子必须钉死。
+
 混 BGM：
 
 ```bash
@@ -210,10 +213,24 @@ ffmpeg -y -i film.mp4 -i voice.wav -i events.wav -i bgm.mp3 \
   -filter_complex "[1:a]volume=0dB[v];\
                    [2:a]volume=-6dB[e];\
                    [3:a]volume=-14dB[b];\
-                   [v][e][b]amix=inputs=3:duration=first:normalize=0,\
-                   loudnorm=I=-14:TP=-1.5:LRA=11[out]" \
+                   [v][e][b]amix=inputs=3:duration=longest:normalize=0[out]" \
   -map 0:v -map "[out]" -c:v copy -c:a aac -b:a 192k -ar 48000 -movflags +faststart final.mp4
 ```
+
+> **响度别用单遍 `loudnorm` 了。** 它对 TTS 人声实测只落到 -18.7 LUFS
+> （目标 -14），**比目标低 4 dB，而且不报任何错**——TTS 人声是峰值归一化的，
+> 峰值比积分响度高 19 dB，抬到 -14 就会把峰值推到 +5 dBTP，
+> loudnorm 为了不削波只能少给增益。
+>
+> 可靠做法（`scripts/mix.py` 就是这么做的）：
+> **补静音到画面全长 → 量 → 给静态增益 → 限幅 → 再量 → 再修正**，
+> 迭代到误差 0.3 dB 内；每轮都从同一份源素材重新加增益。
+> 限幅天花板取 -2 dBFS（真峰比样本峰还高约 1 dB，留 0.5 dB 余量）。
+> 详见 [09-声音](09-声音.md) 第 10.5 节。
+
+> **贴音轨时先补静音。** 音轨比画面短时，`-shortest` 会把画面一起截短，
+> 而且**不报任何错**——渲出来少一截尾巴很难看出来。
+> 用 `apad` 补到画面全长，再核对成片与底版等长。
 
 ---
 

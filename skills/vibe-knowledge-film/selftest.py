@@ -85,6 +85,8 @@ CANONICAL_TOKENS = (
     ("事件音", "09-声音.md", "事件音这一层"),
     ("MiniMax", "09-声音.md", "旁白默认声线来源"),
     ("edge-tts", "09-声音.md", "旁白的第二档声线来源"),
+    ("seed=42", "09-声音.md", "事件音的随机种子（不钉死就不可复现）"),
+    ("520Hz", "09-声音.md", "split 事件的合成频率"),
 )
 
 FRONTMATTER_PATTERN = re.compile(r"^---\s*\n(.*?)\n---\s*\n", re.DOTALL)
