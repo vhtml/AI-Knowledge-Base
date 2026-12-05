@@ -47,6 +47,7 @@ EXAMPLE_PROJECT = SKILL_DIR / "assets" / "example-project"
 
 # 必有的 references。少一个，SKILL.md 里的引用就指向空气。
 REQUIRED_REFERENCES = (
+    "editorial.md",
     "topic.md",
     "facts.md",
     "subtitle.md",
