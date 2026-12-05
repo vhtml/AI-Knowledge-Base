@@ -12,6 +12,10 @@
 哪些文件必须出现哪个说法，哪些旧说法一次都不许再出现。
 改口径时同步改这张表和正文，是唯一能让十几章保持一致的办法。
 
+附录-E 那份实战作业单多查一层：它有结构件（总览、提交物、止损点…），
+每一步必须写全六件套，模型块必须写全五项，
+总览表的十行还要和正文的十步对得上——它是读者唯一的动手入口，分叉了读者就走不下去。
+
 它是纯只读检查：不联网、不调模型、不写任何文件，只用标准库。
 
 用法：
@@ -52,7 +56,11 @@ APPENDIX_FILES = (
     "附录-B-模板库.md",
     "附录-C-踩坑清单.md",
     "附录-D-毕业作品分镜表.md",
+    "附录-E-实战作业单.md",
 )
+
+# 实战作业单：把十二章串成十步，从选题走到渲出成片。
+HOMEWORK_FILE = "附录-E-实战作业单.md"
 
 INDEX_FILE = "README.md"
 
@@ -74,6 +82,14 @@ CANON_RULES = (
     ("不画比例", "五分之一", ("02-形象优先.md", "05-分镜表.md")),
     ("卡点命中率", "75%", ("08-时间轴与卡点.md", "README.md")),
     ("八道门槛", "八道", ("11-终检门槛.md", "附录-A-术语表.md")),
+    # 作业单必须用与教程一致的原话，否则读者照着做会踩到另一套数字。
+    ("句长上限", "24 字", (HOMEWORK_FILE,)),
+    ("字幕停留", "3–5 秒", (HOMEWORK_FILE,)),
+    ("卡点命中率", "75%", (HOMEWORK_FILE,)),
+    ("片名卡位置", "5%–30%", (HOMEWORK_FILE,)),
+    ("不画比例", "五分之一", (HOMEWORK_FILE,)),
+    ("画幅", "1920×1080", (HOMEWORK_FILE,)),
+    ("帧率", "30fps", (HOMEWORK_FILE,)),
 )
 
 # 旧说法：改口径时留下的残渣。出现一次就说明有一处没跟着改。
@@ -97,6 +113,32 @@ CUE_ROW_PATTERN = re.compile(
     r"^\|\s*(\d+)\s*\|\s*([\d.]+)s\s*\|\s*([\d.]+)s\s*\|\s*([\d.]+)s\s*\|",
     re.MULTILINE,
 )
+
+# 作业单的步骤标题：### 3.3 第 3 步 · 字幕稿
+HOMEWORK_STEP_PATTERN = re.compile(r"^###\s*3\.\d+\s*第\s*(\d+)\s*步\s*·\s*(.+)$", re.MULTILINE)
+# 作业总览表的首列（步号）
+HOMEWORK_OVERVIEW_PATTERN = re.compile(r"^\|\s*(\d+)\s*\|", re.MULTILINE)
+# 模板编号（附录-B 的 B1–B10）
+HOMEWORK_TEMPLATE_PATTERN = re.compile(r"\bB(\d{1,2})\b")
+
+# 作业单的结构件：缺一件，读者就会在某一步上不知道该做什么。
+HOMEWORK_MARKERS = (
+    "作业总览",
+    "提交物",
+    "交给模型",
+    "怎么验收",
+    "止损点",
+    "附录-D",
+    "附录-B",
+)
+
+# 每一步固定六件套，顺序不拘，但一样都不能少。
+STEP_LABELS = ("**输入**", "**做法**", "**交付物**", "**验收判据**", "**交给模型**", "**止损点**")
+
+# 「交给模型」块的固定五项：做什么、怎么给、最容易犯、怎么验收、不过怎么办。
+MODEL_LABELS = ("**做什么**", "**怎么给**", "**模型最容易犯**", "**怎么验收**", "**不过怎么办**")
+
+EXPECTED_STEPS = 10
 
 
 @dataclass
@@ -347,6 +389,83 @@ def check_capstone_timeline() -> Report:
     return report
 
 
+def homework_steps(text: str) -> list[tuple[int, str, str]]:
+    """切出作业单的步骤：返回（步号，标题，该步正文）。"""
+    matches = list(HOMEWORK_STEP_PATTERN.finditer(text))
+    steps: list[tuple[int, str, str]] = []
+    for index, match in enumerate(matches):
+        end = matches[index + 1].start() if index + 1 < len(matches) else len(text)
+        steps.append((int(match.group(1)), match.group(2).strip(), text[match.start():end]))
+    return steps
+
+
+def check_homework_structure() -> Report:
+    """作业单结构：结构件齐全、十步、每步六件套、模型块五项。
+
+    这份作业单是读者唯一的动手入口，缺一段就等于那一步没法做。
+    """
+    report = Report("作业单结构")
+    path = notes_dir() / HOMEWORK_FILE
+    if not path.is_file():
+        report.problems.append("缺少实战作业单")
+        return report
+    text = path.read_text(encoding="utf-8")
+    for marker in HOMEWORK_MARKERS:
+        if marker not in text:
+            report.problems.append(f"作业单缺少「{marker}」")
+    steps = homework_steps(text)
+    if len(steps) != EXPECTED_STEPS:
+        report.problems.append(f"作业单有 {len(steps)} 个步骤，应为 {EXPECTED_STEPS} 个")
+    for number, title, body in steps:
+        for label in STEP_LABELS:
+            if label not in body:
+                report.problems.append(f"作业单第 {number} 步（{title}）缺少「{label}」")
+        for label in MODEL_LABELS:
+            if label not in body:
+                report.problems.append(f"作业单第 {number} 步（{title}）的模型块缺少「{label}」")
+    return report
+
+
+def check_homework_steps() -> Report:
+    """作业总览表的行，必须和正文的步骤一一对上。
+
+    总览写十步、正文只有八步，是这类长文档最容易出的分叉。
+    """
+    report = Report("作业单步骤对账")
+    path = notes_dir() / HOMEWORK_FILE
+    if not path.is_file():
+        report.problems.append("缺少实战作业单")
+        return report
+    text = path.read_text(encoding="utf-8")
+    start = text.find("## 1. 作业总览")
+    end = text.find("## 2.", start)
+    overview = text[start:end] if start >= 0 and end > start else ""
+    rows = [int(number) for number in HOMEWORK_OVERVIEW_PATTERN.findall(overview)]
+    steps = [number for number, _, _ in homework_steps(text)]
+    if rows != steps:
+        report.problems.append(f"作业总览表是 {rows}，正文步骤是 {steps}，两边对不上")
+    return report
+
+
+def check_homework_templates() -> Report:
+    """作业单引用的模板编号，必须在附录-B 里真实存在。
+
+    模板改名或删除后，作业单还在指它，读者就会扑空。
+    """
+    report = Report("作业单模板引用")
+    path = notes_dir() / HOMEWORK_FILE
+    appendix_b = notes_dir() / "附录-B-模板库.md"
+    if not path.is_file() or not appendix_b.is_file():
+        report.problems.append("缺少实战作业单或附录-B")
+        return report
+    text = path.read_text(encoding="utf-8")
+    templates = appendix_b.read_text(encoding="utf-8")
+    for number in sorted({int(raw) for raw in HOMEWORK_TEMPLATE_PATTERN.findall(text)}):
+        if not re.search(rf"^##\s*B{number}\s*·", templates, re.MULTILINE):
+            report.problems.append(f"作业单引用了不存在的模板 B{number}")
+    return report
+
+
 CHECKS = (
     check_files_exist,
     check_chapter_structure,
@@ -358,6 +477,9 @@ CHECKS = (
     check_chapter_refs,
     check_table_integrity,
     check_capstone_timeline,
+    check_homework_structure,
+    check_homework_steps,
+    check_homework_templates,
 )
 
 
