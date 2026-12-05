@@ -21,6 +21,9 @@ from __future__ import annotations
 import argparse
 import csv
 import json
+import subprocess
+import wave
+from fractions import Fraction
 import re
 import sys
 from dataclasses import dataclass, field
@@ -65,7 +68,7 @@ class Finding:
     """一条检查结果。ok=False 表示这条没过。"""
 
     check: str
-    ok: bool
+    ok: bool | None
     detail: str = ""
 
 
@@ -80,7 +83,7 @@ class Report:
 
     @property
     def failed(self) -> list[Finding]:
-        return [f for f in self.findings if not f.ok]
+        return [f for f in self.findings if f.ok is False]
 
     @property
     def ok(self) -> bool:
@@ -98,7 +101,7 @@ def read_text(path: Path) -> str:
 
 def split_markdown_row(line: str) -> list[str]:
     """把一行 markdown 表格切成单元格。"""
-    cells = line.strip().strip("|").split("|")
+    cells = line.strip().removeprefix("|").removesuffix("|").split("|")
     return [c.strip() for c in cells]
 
 
@@ -116,10 +119,12 @@ def parse_storyboard(path: Path) -> list[dict[str, str]]:
             continue
         if header is None:
             if "字幕" in cells and "画法" in cells:
+                if cells != ["镜", "字幕", "画法", "屏上是什么", "它在干什么", "小字", "观众明白了什么", "声音"]:
+                    raise ValueError("分镜表应按模板填写八列，最后一列为「声音」")
                 header = cells
             continue
-        if len(cells) < len(header):
-            cells = cells + [""] * (len(header) - len(cells))
+        if len(cells) != len(header):
+            raise ValueError(f"第 {len(rows) + 1} 镜有 {len(cells)} 列，应为 {len(header)} 列；静音保留空格")
         rows.append({key: cells[i] for i, key in enumerate(header)})
     return rows
 
@@ -176,7 +181,7 @@ def load_inputs(project: Path, report: Report):
         rows = parse_storyboard(project / "plan" / "storyboard.md")
         cues = json.loads(read_text(project / "plan" / "subtitles.json")).get("cues", [])
         scenes = json.loads(read_text(project / "plan" / "timeline.json")).get("scenes", [])
-    except (json.JSONDecodeError, OSError, AttributeError) as exc:
+    except (ValueError, OSError, AttributeError) as exc:
         report.add("读取施工图", False, f"读不出来：{exc}")
         return None
 
@@ -363,38 +368,70 @@ def check_sound_column(data: dict, report: Report) -> None:
         report.add("声音登记表", True, f"取值都在四个事件名之内，登记了 {counted} 条")
 
 
-def check_voice_alignment(project: Path, report: Report) -> None:
-    """旁白轨的两道门禁：语音装得进停留、语速在朗读区间。
-
-    没有音轨就跳过——旁白是渲片那一步生成的，检查器不负责生成。
-    但一旦音轨在，这两条就必须过：装不进就是半句话被切断。
-    """
-    manifest_path = project / "out" / "voice" / "manifest.json"
-    if not manifest_path.exists():
-        report.add("旁白对齐", True, "还没有旁白音轨（跑 voice.py 生成）")
+def check_voice_alignment(project: Path, report: Report, cues: list[dict],
+                          delivery: str | None = None) -> None:
+    """交付时对照本版字幕和实际 WAV，防止旧清单或缺句混入成片。"""
+    path = project / "out" / "voice" / "manifest.json"
+    if delivery == "no-voice":
+        report.findings.append(Finding("旁白对齐", None, "不适用（无人声档）"))
+        return
+    if not path.exists():
+        if delivery == "voice":
+            report.add("旁白对齐", False, "交付缺旁白清单；先跑 voice.py")
+        else:
+            report.findings.append(Finding("旁白对齐", None, "待生成（制作阶段）"))
         return
 
+    expected = {i for i, cue in enumerate(cues)
+                if cue.get("kind", "line") == "line" and strip_markers(cue["text"])}
+    seen: set[int] = set()
     try:
-        lines = json.loads(read_text(manifest_path)).get("lines", [])
-    except (json.JSONDecodeError, OSError) as exc:
-        report.add("旁白对齐", False, f"旁白清单读不出来：{exc}")
+        for line in json.loads(read_text(path))["lines"]:
+            i = line["index"]
+            if type(i) is not int or not 0 <= i < len(cues) or i in seen:
+                raise ValueError(f"清单句号重复或越界：{i}")
+            seen.add(i)
+            cue = cues[i]
+            if (line["text"] != strip_markers(cue["text"])
+                    or abs(line["start"] - cue["t"]) > 0.001
+                    or abs(line["hold"] - cue["hold"]) > 0.001):
+                raise ValueError(f"字幕索引 {i} 的内容或时间已变；重新生成旁白")
+            if line["file"] != f"{i:02d}.wav":
+                raise ValueError(f"字幕索引 {i} 的音频文件名错误")
+            with wave.open(str(path.parent / line["file"]), "rb") as wav:
+                duration = wav.getnframes() / wav.getframerate()
+            if not (0 < duration <= cue["hold"] + 0.05
+                    and abs(duration - line["duration"]) <= 0.05
+                    and 4.0 <= line["speed"] <= 6.0):
+                raise ValueError(f"字幕索引 {i} 的语音时长或语速不合格（{duration:.2f}s）")
+        if expected - seen or not seen:
+            raise ValueError(f"清单缺少正文录音，缺失索引 {sorted(expected - seen)}")
+    except (ValueError, TypeError, KeyError, OSError, wave.Error, EOFError) as exc:
+        report.add("旁白对齐", False, str(exc))
         return
+    report.add("旁白对齐", True, f"{len(seen)} 条实际录音与当前字幕对齐")
 
-    problems: list[str] = []
-    for line in lines:
-        duration = float(line.get("duration", 0.0))
-        hold = float(line.get("hold", 0.0))
-        speed = float(line.get("speed", 0.0))
-        index = line.get("index", "?")
-        if duration > hold + 0.05:
-            problems.append(f"第 {index} 句语音 {duration:.2f}s 装不进 {hold:.2f}s 停留")
-        if not (4.0 <= speed <= 6.0):
-            problems.append(f"第 {index} 句语速 {speed:.1f} 字/秒，不在朗读区间 4–6")
 
-    if problems:
-        report.add("旁白对齐", False, "；".join(problems[:8]))
-    else:
-        report.add("旁白对齐", True, f"{len(lines)} 句都装得进停留，语速都在 4–6 字/秒")
+def check_delivery(project: Path, duration: float, report: Report) -> None:
+    """从交付文件本身读取规格，避免把工程配置当成导出结果。"""
+    path = project / "out" / "final.mp4"
+    try:
+        result = subprocess.run(["ffprobe", "-v", "error", "-show_streams", "-of", "json",
+                                 str(path)], check=True, capture_output=True, text=True)
+        streams = json.loads(result.stdout)["streams"]
+        video = next(s for s in streams if s["codec_type"] == "video")
+        audio = next(s for s in streams if s["codec_type"] == "audio")
+        frames = int(video["nb_frames"])
+        ok = (video["width"] == EXPECTED_WIDTH and video["height"] == EXPECTED_HEIGHT
+              and video["pix_fmt"] == EXPECTED_PIX_FMT
+              and Fraction(video["avg_frame_rate"]) == EXPECTED_FPS
+              and frames == round(duration * EXPECTED_FPS)
+              and abs(float(video["duration"]) - duration) <= 1 / EXPECTED_FPS
+              and abs(float(audio["duration"]) - duration) <= 0.1)
+        report.add("交付文件", ok, f"{frames} 帧，视频 {video['duration']}s，音轨 {audio['duration']}s")
+    except (OSError, subprocess.SubprocessError, ValueError, KeyError, StopIteration,
+            ZeroDivisionError) as exc:
+        report.add("交付文件", False, f"检查 {path} 的视频和音轨失败：{exc}")
 
 
 def check_timeline(data: dict, report: Report) -> float:
@@ -606,6 +643,8 @@ def check_assets(project: Path, report: Report) -> None:
             continue
         if "out" in path.relative_to(project).parts:
             continue
+        if path.parent == project / "plan" / "voice" and path.suffix == ".wav" and path.stem.isdigit():
+            continue
         if path.suffix.lower() in MEDIA_SUFFIXES:
             found.append(str(path.relative_to(project)))
     if found:
@@ -614,7 +653,7 @@ def check_assets(project: Path, report: Report) -> None:
         report.add("素材来源", True, "没有外来图片/音频/视频素材")
 
 
-def run(project: Path) -> Report:
+def run(project: Path, delivery: str | None = None) -> Report:
     report = Report()
     if not project.is_dir():
         report.add("工程目录", False, f"{project} 不存在")
@@ -632,13 +671,15 @@ def run(project: Path) -> Report:
     check_draw_styles(data, report)
     check_storyboard_three_questions(data, report)
     check_sound_column(data, report)
-    check_voice_alignment(project, report)
+    check_voice_alignment(project, report, data["cues"], delivery)
     duration = check_timeline(data, report)
     check_cards_and_blank(data, duration, report)
     check_facts(project, data, report)
     check_purity(data, report)
     check_spec(data, report)
     check_assets(project, report)
+    if delivery:
+        check_delivery(project, duration, report)
     return report
 
 
@@ -648,10 +689,11 @@ def main() -> int:
     )
     parser.add_argument("project", help="工程目录（含 plan/ 与 film/）")
     parser.add_argument("--json", action="store_true", help="以 JSON 输出（默认行为，保留兼容）")
+    parser.add_argument("--delivery", choices=["voice", "no-voice"], help="核对最终成片与声音档位")
     args = parser.parse_args()
 
     project = Path(args.project).expanduser()
-    report = run(project)
+    report = run(project, args.delivery)
 
     payload = {
         "project": str(project),
@@ -665,7 +707,7 @@ def main() -> int:
     print(json.dumps(payload, ensure_ascii=False, indent=2))
 
     for finding in report.findings:
-        mark = "✓" if finding.ok else "✗"
+        mark = "·" if finding.ok is None else ("✓" if finding.ok else "✗")
         line = f"{mark} {finding.check}"
         if finding.detail:
             line += f"：{finding.detail}"

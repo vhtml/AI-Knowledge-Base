@@ -30,7 +30,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from check_film import parse_storyboard, read_text  # noqa: E402  同目录模块，复用同一套表格解析
+from check_film import Report, check_voice_alignment, parse_storyboard, read_text  # noqa: E402  同目录模块，复用同一套表格解析
 
 # 事件名 → 合成方案。取值与来源来自教程 09-声音.md 的四种用法与附录-D 的分镜表。
 # 每个方案都是 ffmpeg 的 lavfi 音源，不需要任何采样素材——所以没有版权问题。
@@ -322,6 +322,13 @@ def main() -> int:
         log(f"✗ 读登记表失败：{error}")
         return 1
 
+    if not args.no_voice and not args.list:
+        cues = json.loads(read_text(plan_dir / "subtitles.json"))["cues"]
+        report = Report()
+        check_voice_alignment(project, report, cues, "voice")
+        if report.failed:
+            log(report.failed[0].detail)
+            return 1
     manifest = [] if args.no_voice else load_voice_manifest(project)
 
     if args.list:

@@ -487,9 +487,10 @@ def main() -> int:
             log(f"✓ 无声底版：{out_mp4}")
 
             final = run_audio(project, out_dir, args)
-            if final is not None:
-                result["final"] = final
-                log(f"✓ 成片：{final}")
+            if final is None:
+                return 1
+            result["final"] = final
+            log(f"✓ 成片：{final}")
     finally:
         capture.close()
 
