@@ -96,6 +96,20 @@
 
 ---
 
+## 和仓库其它部分的关系
+
+| 位置 | 作用 |
+| --- | --- |
+| `AI/Knowledge-Film/` | 本教程，讲**为什么**这么判：形象、事实、字幕、分镜、渲染各章的判据 |
+| [`skills/vibe-knowledge-film/`](../../skills/vibe-knowledge-film/) | **本教程的执行版**：可加载的 Skill 包，把十二章压成十步流程，配施工图模板与渲染脚本 |
+| [`scripts/check_knowledge_film_notes.py`](../../scripts/check_knowledge_film_notes.py) | 笔记结构校验器：查链接失效、表格错位、围栏未闭合，外加**同一个口径有没有在十几章里写岔** |
+| [`AI/Skill/`](../Skill/) | 技能封装教程：怎么把一段人肉经验变成 Agent 能加载的工作手册 |
+
+**口径单一来源**：阈值、模板、失败模式以本教程为准，技能包跟随。
+改口径要同时改两处，`skills/vibe-knowledge-film/selftest.py` 会检出分叉。
+
+---
+
 ## 一句话结论
 
 > Vibe 知识动画的门槛从来不在"画得多好看"，而在**能不能把一句话变成屏上真实发生的一下**。

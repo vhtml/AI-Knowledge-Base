@@ -128,7 +128,7 @@ python3 scripts/check_ai_product_notes.py   # 在仓库根目录执行
 | 位置 | 作用 |
 | --- | --- |
 | `AI/AI-Product/` | 本教程，产品侧原理与模板 |
-| [`Demos/examples/ai-product-manager/`](../../Demos/examples/ai-product-manager/) | **本教程的执行版**：可加载的 Skill 包，把判据压成一条判断流水线 |
+| [`skills/ai-product-manager/`](../../skills/ai-product-manager/) | **本教程的执行版**：可加载的 Skill 包，把判据压成一条判断流水线 |
 | [`scripts/check_ai_product_notes.py`](../../scripts/check_ai_product_notes.py) | 笔记结构校验器：查链接失效、表格错位、围栏未闭合 |
 | [`AI/LangGraph/`](../LangGraph/) | 工程侧教程：怎么把 Agent 变成可持久化、可中断的状态机 |
 | [`AI/Skill/`](../Skill/) | 技能封装教程：怎么把一段人肉经验变成 Agent 能自动加载的工作手册 |
