@@ -42,13 +42,16 @@ vibe-knowledge-film/
 │   ├── storyboard.md      ← 分镜表
 │   ├── look.md            ← 外观与颜色语义
 │   ├── render.md          ← 渲染契约与渲染器
-│   └── review.md          ← 时间轴、卡点、终检
+│   ├── review.md          ← 时间轴、卡点、终检
+│   └── voice.md           ← 旁白档：语速与停留的两套口径、混音层次
 ├── assets/                ← 模板与样例工程（不进上下文）
 │   ├── storyboard.md / facts.csv / subtitles.json / timeline.json
 │   └── example-project/   ← 一条 25.6 秒的完整样例工程
 ├── scripts/               ← 可执行，不进上下文
 │   ├── check_film.py      ← 确定性检查器（纯标准库）
-│   └── render_film.py     ← 渲染器：截图、拼图、编码
+│   ├── render_film.py     ← 渲染器：截图、拼图、编码
+│   ├── voice.py           ← 旁白生成与时长/语速门禁
+│   └── mix.py             ← 事件音合成 + 三轨混音
 └── selftest.py            ← 包结构自检
 ```
 
@@ -83,6 +86,15 @@ python3 skills/vibe-knowledge-film/selftest.py
 # 检查工程：施工图 ↔ 渲染代码是否对得上，指标是否达标
 python3 skills/vibe-knowledge-film/scripts/check_film.py <工程目录>
 
+# 旁白：生成 + 过门禁（语音装不进停留、语速不在 4–6 字/秒就报错退出）
+python3 skills/vibe-knowledge-film/scripts/voice.py <工程目录>
+python3 skills/vibe-knowledge-film/scripts/voice.py <工程目录> --list
+
+# 混音：事件音 + 旁白 → 带音轨的成片
+python3 skills/vibe-knowledge-film/scripts/mix.py <工程目录>
+python3 skills/vibe-knowledge-film/scripts/mix.py <工程目录> --no-voice
+python3 skills/vibe-knowledge-film/scripts/mix.py <工程目录> --bgm 曲子.mp3
+
 # 渲染：顺序是死的——检查图 → 确定性 → 全片
 python3 skills/vibe-knowledge-film/scripts/render_film.py <工程目录> --sheet 3 8 15 22
 python3 skills/vibe-knowledge-film/scripts/render_film.py <工程目录> --stills 5.9 18.1
@@ -92,16 +104,29 @@ python3 skills/vibe-knowledge-film/scripts/render_film.py <工程目录> --clip 
 python3 skills/vibe-knowledge-film/scripts/render_film.py <工程目录> --jobs 4
 ```
 
-两个脚本退出码都是 0/1，stdout 是 JSON，诊断走 stderr。
+脚本退出码都是 0/1，stdout 是 JSON，诊断走 stderr。
 
-渲染器的输出都在 `<工程目录>/out/`（帧序列、检查图、成片）。这个目录是渲染产物，
-不要提交进仓库。
+渲染器的输出都在 `<工程目录>/out/`（帧序列、检查图、无声底版 `film.mp4`、
+带音轨成片 `final.mp4`）。这个目录是渲染产物，不要提交进仓库。
+
+## 声音的两条档位
+
+| 档位 | 声音 | 怎么出 |
+| --- | --- | --- |
+| **旁白档（默认）** | 字幕被读出来 + 事件音 +（可选）BGM | 默认就是它 |
+| **原生片型档** | 只有事件音，无人声 | `--no-voice` |
+
+旁白档**换的是时间账**：语速按朗读算（4–6 字/秒，不是扫读的 4.4–7），
+停留由语音时长顶死（装不进就报错，**不截断语音**），画面必须与语音同步。
+详见 [`references/voice.md`](references/voice.md)。
 
 ## 依赖
 
-- **必需**：Python 3.13（只用标准库跑检查器与自检）、系统装了 Chrome（渲染器默认驱动）。
+- **必需**：Python 3.13（只用标准库跑检查器与自检）、系统装了 Chrome（渲染器默认驱动）、
+  `ffmpeg` + `ffprobe`（拼联络表、编码成片、混音、量语音时长）。
+- **必需（仅旁白档）**：macOS 的 `say`（系统自带中文声线 `Tingting`，离线）。
+  其它系统用 `--tts file`（放 `plan/voice/`）或 `--tts api`（OpenAI 兼容端点）。
 - **可选**：`playwright`（没有 Chrome 时的备选驱动）。
-- **可选**：`ffmpeg`（拼联络表与编码成片）。
 
 ```bash
 # 没有 Chrome 时（playwright 装在 Demos 环境里，脚本从那里读）
@@ -110,10 +135,14 @@ uv add --project Demos playwright && cd Demos && uv run playwright install chrom
 
 ## 未验事项
 
-- 两个脚本只在**包内自带的样例工程**上跑过，尚未在真实章节上验证（真实章节的
+- 这些脚本只在**包内自带的样例工程**上跑过，尚未在真实章节上验证（真实章节的
   验证随该章节的制作一起进行）。
 - `render_film.py` 默认用 Chrome 无头命令行截图；仓库教程里的参考实现用的是 ego lite，
   两者都要求先把视口钉死——本包用窗口尺寸 + 隐藏滚动条实现钉死，**未在多种浏览器上交叉验证**。
 - 确定性检查（`--det`）是**同机同版本**比对；换机器或换浏览器版本的逐字节一致性未验证。
+- 旁白档只在 macOS 的 `say`（`Tingting`）上验过；**其它声线与其它 TTS 后端未验证**。
+- 在线 TTS（`--tts api`）依赖端点支持 `/audio/speech`，**该端点是否支持未验证**。
+- 混音响度用 `loudnorm` 单遍处理，**未做 LUFS 实测标定**；同一份输入的音轨已验过逐字节可复现，
+  但**不同机器之间的响度一致性未验证**。
 - 交付时如果片子要公开发布，先按 `references/facts.md` 的版权档位表核一遍来源，
   并把片子里的每一处外来素材清干净。

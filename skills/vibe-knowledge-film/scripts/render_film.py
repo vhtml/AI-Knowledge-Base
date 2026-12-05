@@ -335,6 +335,44 @@ def serve(film_dir: Path, port: int) -> None:
             log("已停止")
 
 
+def run_audio(project: Path, out_dir: Path, args) -> str | None:
+    """跑旁白与混音，产出带音轨的成片。
+
+    旁白默认开：字幕稿同时是配音稿，生成的人声按字幕时刻落位。
+    `--no-voice` 只留事件音与 BGM，那是这个片型的原生形态（无人声）。
+
+    旁白没过门禁（语音装不进停留、语速不在朗读区间）就**停下**——
+    渲完片子才发现语音对不上，返工成本是几十倍。
+    """
+    scripts = Path(__file__).resolve().parent
+
+    if not args.no_voice:
+        voice = subprocess.run(
+            [sys.executable, str(scripts / "voice.py"), str(project), "--tts", args.tts],
+            capture_output=True,
+            text=True,
+        )
+        sys.stdout.write(voice.stdout)
+        sys.stderr.write(voice.stderr)
+        if voice.returncode != 0:
+            log("✗ 旁白没过门禁，先改字幕（语音装不进停留 / 语速不在 4–6 字/秒）")
+            return None
+
+    mix_cmd = [sys.executable, str(scripts / "mix.py"), str(project)]
+    if args.no_voice:
+        mix_cmd.append("--no-voice")
+    if args.bgm:
+        mix_cmd += ["--bgm", args.bgm]
+    mixed = subprocess.run(mix_cmd, capture_output=True, text=True)
+    sys.stderr.write(mixed.stderr)
+    if mixed.returncode != 0:
+        log("✗ 混音失败；画面产物仍在 out/film.mp4")
+        return None
+
+    final = out_dir / "final.mp4"
+    return str(final) if final.exists() else None
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="把 Vibe 知识动画工程渲成帧序列、检查图与 mp4。")
     parser.add_argument("project", help="工程目录（含 film/）")
@@ -350,6 +388,13 @@ def main() -> int:
     parser.add_argument("--frames", nargs="+", type=int, default=None, help="只渲这些帧号")
     parser.add_argument("--serve", action="store_true", help="起本地服务器预览")
     parser.add_argument("--port", type=int, default=8737, help="预览端口")
+    parser.add_argument("--no-voice", action="store_true",
+                        help="不生成旁白（原生片型形态：无人声，字幕即内容）")
+    parser.add_argument("--tts", choices=["say", "file", "api"], default="say",
+                        help="旁白来源：say=系统 TTS（默认），file=真人录音，api=OpenAI 兼容端点")
+    parser.add_argument("--bgm", default=None, help="BGM 文件（用户自带，默认不垫）")
+    parser.add_argument("--mix-only", action="store_true",
+                        help="只重新混音，不重渲画面")
     args = parser.parse_args()
 
     project = Path(args.project).expanduser()
@@ -364,6 +409,14 @@ def main() -> int:
 
     out_dir = Path(args.out).expanduser() if args.out else project / "out"
     out_dir.mkdir(parents=True, exist_ok=True)
+
+    if args.mix_only:
+        final = run_audio(project, out_dir, args)
+        if final is None:
+            return 1
+        print(json.dumps({"project": str(project), "final": final}, ensure_ascii=False, indent=2))
+        return 0
+
     config = read_config(film_dir)
     duration = config.get("DUR", 0.0)
     fps = int(config.get("FPS", FPS))
@@ -431,7 +484,12 @@ def main() -> int:
             result["frames_total"] = total
             result["mp4"] = str(out_mp4)
             log(f"✓ 全片已渲（{total} 帧 = {duration}s × {fps}fps）")
-            log(f"✓ 成片：{out_mp4}")
+            log(f"✓ 无声底版：{out_mp4}")
+
+            final = run_audio(project, out_dir, args)
+            if final is not None:
+                result["final"] = final
+                log(f"✓ 成片：{final}")
     finally:
         capture.close()
 

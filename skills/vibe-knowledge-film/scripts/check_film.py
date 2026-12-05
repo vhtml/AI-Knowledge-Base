@@ -40,6 +40,8 @@ EXPECTED_FPS = 30
 EXPECTED_PIX_FMT = "yuv420p"
 
 DRAW_STYLES = ("位置排布", "时间推进", "比例分割", "对照比较", "代入体验", "道具实验")
+# 声音登记表的事件名。取值来自教程 09-声音.md 的四种用法与附录-D 的分镜表。
+SOUND_EVENTS = ("noise", "split", "rise", "merge")
 COLOR_TOKENS = ("金色", "玫红", "青色")
 MEDIA_SUFFIXES = {
     ".png", ".jpg", ".jpeg", ".gif", ".webp", ".svg",
@@ -332,6 +334,69 @@ def check_storyboard_three_questions(data: dict, report: Report) -> None:
         report.add("分镜三问", True, "每镜三问都填了")
 
 
+def check_sound_column(data: dict, report: Report) -> None:
+    """声音列是登记表：取值必须在四个事件名之内，「不画」镜必须留空。
+
+    为什么「不画」镜必须无声：提问、命名、结论那几镜不配图，
+    留白本身就是信号——加一声事件音就把这个信号毁了。
+    """
+    problems: list[str] = []
+    counted = 0
+    for index, row in enumerate(data["rows"], start=1):
+        name = (row.get("声音") or "").strip()
+        style = (row.get("画法") or "").strip()
+        if name in ("", "—"):
+            if style != "不画":
+                pass  # 不是不画镜，留空是允许的（声音是登记，不是打卡）
+            continue
+        if name not in SOUND_EVENTS:
+            problems.append(f"第 {index} 镜的声音「{name}」不在登记表词汇内")
+            continue
+        if style == "不画":
+            problems.append(f"第 {index} 镜是「不画」镜，不该有声音（现在写着「{name}」）")
+            continue
+        counted += 1
+
+    if problems:
+        report.add("声音登记表", False, "；".join(problems[:8]))
+    else:
+        report.add("声音登记表", True, f"取值都在四个事件名之内，登记了 {counted} 条")
+
+
+def check_voice_alignment(project: Path, report: Report) -> None:
+    """旁白轨的两道门禁：语音装得进停留、语速在朗读区间。
+
+    没有音轨就跳过——旁白是渲片那一步生成的，检查器不负责生成。
+    但一旦音轨在，这两条就必须过：装不进就是半句话被切断。
+    """
+    manifest_path = project / "out" / "voice" / "manifest.json"
+    if not manifest_path.exists():
+        report.add("旁白对齐", True, "还没有旁白音轨（跑 voice.py 生成）")
+        return
+
+    try:
+        lines = json.loads(read_text(manifest_path)).get("lines", [])
+    except (json.JSONDecodeError, OSError) as exc:
+        report.add("旁白对齐", False, f"旁白清单读不出来：{exc}")
+        return
+
+    problems: list[str] = []
+    for line in lines:
+        duration = float(line.get("duration", 0.0))
+        hold = float(line.get("hold", 0.0))
+        speed = float(line.get("speed", 0.0))
+        index = line.get("index", "?")
+        if duration > hold + 0.05:
+            problems.append(f"第 {index} 句语音 {duration:.2f}s 装不进 {hold:.2f}s 停留")
+        if not (4.0 <= speed <= 6.0):
+            problems.append(f"第 {index} 句语速 {speed:.1f} 字/秒，不在朗读区间 4–6")
+
+    if problems:
+        report.add("旁白对齐", False, "；".join(problems[:8]))
+    else:
+        report.add("旁白对齐", True, f"{len(lines)} 句都装得进停留，语速都在 4–6 字/秒")
+
+
 def check_timeline(data: dict, report: Report) -> float:
     """场景必须首尾相接铺满 [0, DUR]，末段结束时间必须等于 DUR。"""
     scenes = data["scenes"]
@@ -566,6 +631,8 @@ def run(project: Path) -> Report:
     check_no_draw_ratio(data, report)
     check_draw_styles(data, report)
     check_storyboard_three_questions(data, report)
+    check_sound_column(data, report)
+    check_voice_alignment(project, report)
     duration = check_timeline(data, report)
     check_cards_and_blank(data, duration, report)
     check_facts(project, data, report)

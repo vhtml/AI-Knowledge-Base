@@ -54,10 +54,11 @@ REQUIRED_REFERENCES = (
     "look.md",
     "render.md",
     "review.md",
+    "voice.md",
 )
 
 # 必有的脚本与自检入口。
-REQUIRED_SCRIPTS = ("check_film.py", "render_film.py")
+REQUIRED_SCRIPTS = ("check_film.py", "render_film.py", "voice.py", "mix.py")
 
 # SKILL.md 正文预算。超过 400 行就说明该把细节分流到 references 里——
 # 渐进式披露失效的信号就是正文越写越长。
@@ -78,6 +79,9 @@ CANONICAL_TOKENS = (
     ("纯函数", "07-渲染引擎.md", "画面是时间的纯函数"),
     ("双向核对", "03-事实表与出处.md", "事实表两个方向都查"),
     ("未验事项", "附录-E-实战作业单.md", "交片必填项"),
+    ("旁白档", "09-声音.md", "旁白档这个档位"),
+    ("4–6 字/秒", "09-声音.md", "旁白档的朗读语速区间"),
+    ("事件音", "09-声音.md", "事件音这一层"),
 )
 
 FRONTMATTER_PATTERN = re.compile(r"^---\s*\n(.*?)\n---\s*\n", re.DOTALL)

@@ -101,6 +101,10 @@ const SCENES = [
 | `--jobs 4` | 渲全片并导出 mp4 | — |
 | `--frames 756 758` | 补缺帧（续渲） | — |
 | `--serve` | 浏览器预览 | — |
+| `--no-voice` | 不生成旁白（原生片型形态） | 第 8 步（声音） |
+| `--tts say\|file\|api` | 旁白来源，默认 `say` | 第 8 步 |
+| `--bgm 曲子.mp3` | 垫一层 BGM（用户自带） | 第 8 步 |
+| `--mix-only` | 只重混音，不重渲画面 | 第 8 步 |
 
 产物布局：
 
@@ -111,7 +115,10 @@ const SCENES = [
 ├── sheet.png             # --sheet 产物
 ├── motion.png            # --motion 产物
 ├── det/                  # --det 的两份对照帧
-└── film.mp4              # --jobs 导出的成片
+├── voice/                # 逐句旁白 + manifest.json（时长/字数/语速）
+├── audio/                # voice.wav / events.wav / mixed.wav
+├── film.mp4              # 无声底版
+└── final.mp4             # 带音轨的成片
 ```
 
 ## 浏览器驱动
