@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>一条线，怎么对折 · 渲染页</title>
+<style>
+  html, body { margin: 0; padding: 0; background: #080c18; overflow: hidden; }
+  canvas { display: block; width: 1920px; height: 1080px; }
+</style>
+</head>
+<body>
+<canvas id="stage"></canvas>
+<script src="film.js"></script>
+<script src="scenes.js"></script>
+<script>
+  // 渲染页只做一件事：把 URL 上的 t 交给 seek(t)。
+  // 任何绘制逻辑都不许写在这里——逐帧渲染器手里只有 t。
+  (function () {
+    const params = new URLSearchParams(location.search);
+    const t = parseFloat(params.get('t') || '0');
+    const canvas = document.getElementById('stage');
+    canvas.width = CONFIG.W;
+    canvas.height = CONFIG.H;
+    seek(canvas.getContext('2d'), t);
+  })();
+</script>
+</body>
+</html>
